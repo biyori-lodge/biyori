@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F5EF" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>biyori — For small lodges and the journeys that return to them</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #F7F5EF;
+      --paper: #FFFFFF;
+      --ink: #172337;
+      --ink-sub: #475569;
+      --ink-muted: #78716C;
+      --accent: #D95A32;
+      --line: #E2DBD0;
+      --soft-tint: #EFECE3;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.8;
+    }
+    .top-bar {
+      height: 3px;
+      background: var(--accent);
+      width: 100%;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 20px 56px;
+    }
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink-sub);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: var(--paper);
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* ヒーロー（本の扉のような佇まい） */
+    .hero {
+      text-align: center;
+      padding: 14px 8px 28px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 30px;
+    }
+    .brand-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 18px rgba(23, 35, 55, 0.08);
+      display: block;
+      margin: 0 auto 14px;
+      background: var(--bg);
+    }
+    .brand-name {
+      margin: 0;
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .brand-ruby {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+    }
+    .accent-rule {
+      width: 34px;
+      height: 2.5px;
+      background: var(--accent);
+      border-radius: 999px;
+      margin: 16px auto;
+    }
+    .tagline {
+      margin: 0 auto;
+      max-width: 520px;
+      font-size: clamp(0.98rem, 3.6vw, 1.08rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.7;
+    }
+
+    /* セクション共通 */
+    section {
+      margin-bottom: 34px;
+    }
+    .sec-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    p {
+      margin: 0 0 14px;
+      font-size: 0.94rem;
+      color: var(--ink-sub);
+    }
+    p:last-child { margin-bottom: 0; }
+
+    /* 物語ボックス */
+    .story-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 2px 10px rgba(23, 35, 55, 0.03);
+    }
+    .story-box p {
+      color: var(--ink);
+      font-size: 0.95rem;
+      line-height: 1.9;
+    }
+
+    /* 3つの引き算カード */
+    .list-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .item-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 17px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .item-num {
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .item-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 4px;
+      line-height: 1.4;
+    }
+    .item-desc {
+      font-size: 0.86rem;
+      color: var(--ink-sub);
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    /* 3つの画面カード */
+    .views-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .views-grid { grid-template-columns: 1fr; }
+    }
+    .view-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .view-path {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--soft-tint);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .view-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 5px;
+    }
+    .view-desc {
+      font-size: 0.8rem;
+      color: var(--ink-sub);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* OSS・エンジニア向けボックス */
+    .oss-box {
+      background: #172337;
+      color: #F7F5EF;
+      border-radius: 14px;
+      padding: 22px 20px;
+    }
+    .oss-box .sec-kicker { color: #F4B183; }
+    .oss-box h2 { color: #F7F5EF; }
+    .oss-box p { color: #CBD5E1; font-size: 0.88rem; }
+    .oss-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 14px 0 16px;
+    }
+    .oss-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #F7F5EF;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .oss-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .oss-cta:hover { opacity: 0.92; }
+    .oss-soon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px dashed rgba(244, 177, 131, 0.55);
+      color: #FDE68A;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .asis-note {
+      margin-top: 16px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.76rem;
+      color: #94A3B8;
+      line-height: 1.65;
+    }
+
+    /* フッター */
+    .footer {
+      text-align: center;
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      line-height: 1.75;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar"></div>
+  <main class="wrap" id="app"></main>
+
+<script>
+// Step 4 で公開GitHubリポジトリを作成したら、下の "" にURLを入れるだけで自動的にリンクボタンへ切り替わります。
+// 例: "https://github.com/your-handle/biyori"
+const GITHUB_REPO_URL = "https://github.com/biyori-lodge/biyori";
+
+const LANG_KEY = "pw_lang_v1";
+
+function detectLang() {
+  const qp = new URLSearchParams(location.search).get("lang");
+  if (qp === "en" || qp === "ja") return qp;
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "en" || saved === "ja") return saved;
+  } catch (_) {}
+  const nav = String(navigator.language || "ja").toLowerCase();
+  return nav.startsWith("ja") ? "ja" : "en";
+}
+
+let lang = detectLang();
+
+const CONTENT = {
+  ja: {
+    title: "biyori — 小さな宿の灯りを、そっと支える天気と案内の道具",
+    back: "← 前の画面へ戻る",
+    toggle: "English",
+    ruby: "びより  /  day for the mountain",
+    tagline: "「おかえりなさい」と言ってくれる小さな宿が、1年でも長く続くように。",
+    storyKicker: "Story",
+    storyTitle: "25年間、同じ雪山に通い続けて生まれた小さな道具",
+    storyParas: [
+      "25年間、冬になると同じ雪山のスキー場へ通い続けてきました。けれど、その長い歳月のあいだに、毎年「おかえりなさい」と温かく迎えてくれた2軒の常宿が、静かに灯りを消しました。",
+      "旅先で「便利だった」と記憶される場所はたくさんありますが、季節が巡るたびに自然と帰りたくなる「第二の帰る場所」は、人の温度がある小さな個人宿だけです。そんな宿の灯りを守るため、現場では一人のオーナーが日々の天気案内や言葉の壁、たくさんの手作業を背負っています。",
+      "biyori は、そんな小さな宿の玄関先にそっと置くための、天気と案内の小さな道具です。派手な機能や大きな仕組みではなく、宿と旅人のあいだにやさしい会話が生まれるような、小さいけれど確かな手助けの一助になれればと願って作りました。"
+    ],
+    philKicker: "Philosophy",
+    philTitle: "biyori が大切にしている、3つの引き算",
+    phils: [
+      [
+        "01",
+        "宿が主役、仕組みは黒子",
+        "広告も、会員登録も、アプリストアの審査もありません。QRコードをかざした瞬間から、その宿のオリジナル道具として静かに寄り添います。"
+      ],
+      [
+        "02",
+        "現場の指先にやさしい操作",
+        "忙しい朝でもオーナーがスマホから1タップで「今朝のひと言」を届けられます。日本語で書けば、海外からのお客様向けにも自動で自然な英語へ翻訳されます。"
+      ],
+      [
+        "03",
+        "ずっと続けられる軽さと自由さ",
+        "サーバー維持費がほとんどかからない軽量な構成で、標高を反映したピンポイント予報・去年の今日の天気・ライブカメラをひとつにまとめました。日本国内では気象庁のレーダーや警報に自動対応し、海外の座標では余計な表示をそっと省きます。"
+      ]
+    ],
+    viewsKicker: "Structure",
+    viewsTitle: "1つの設定ファイルで動く、3つの画面",
+    views: [
+      [
+        "/p/{slug}/",
+        "お客様スマホ用",
+        "宿の標高に合わせた時間別・2週間予報、去年の今日、雨雪レーダー、ライブカメラ、自宅までの最速2タップ帰宅ルートを1画面に。"
+      ],
+      [
+        "/m/{slug}/",
+        "フロント横長モニター",
+        "ロビーのテレビやサブモニターに全画面表示するサイネージ版。30分ごとの自動更新と、スマホからの「ひと言」反映に対応。"
+      ],
+      [
+        "/owner/{slug}/",
+        "オーナー10秒投稿",
+        "IDやパスワード入力不要。専用QRをホーム画面に置くだけで、1タップ速報や音声入力でフロントとお客様のスマホへ同時に届けられます。"
+      ]
+    ],
+    ossKicker: "Open Source",
+    ossTitle: "世界中の小さな宿と、誰かの常宿を守りたいエンジニアへ",
+    ossParas: [
+      "biyori のフロントエンドとエッジAPIは、誰でも自由に自分の宿や大切な常宿のために導入・改変できるオープンソースとして公開しています。",
+      "Cloudflare Pages と KV（いずれも無料枠あり）に設置し、宿の緯度・経度・カメラURLを書いたJSONファイルを1枚置くだけで、数分で使い始められます。もしあなたの大切な宿や山小屋にも役立ちそうなら、どうか自由に持っていってください。"
+    ],
+    ossPills: ["AGPL-3.0 License", "Cloudflare Pages + KV", "No Tracking", "BYOK (API Key Optional)"],
+    ossBtn: "GitHub リポジトリを見る ↗",
+    ossSoon: "📦 GitHub オープンソース版は 2026年12月 公開準備中です",
+    asis: "※ 本ソフトウェアは完全無料・無保証（AS-IS）で提供されます。個人の余暇から生まれた小さな道具のため、個別の導入代行や動作サポートは行っておりません。プライバシー保護のため、アクセス解析や個人情報の外部収集は一切行わず、お客様の帰宅先設定も端末内のみに保存されます。",
+    footer: "Weather data: Open-Meteo  /  Japan Radar, Satellite, Warnings &amp; Maps: JMA  /  Map tiles: GSI Japan<br>biyori — Keep the lodge light warm."
+  },
+  en: {
+    title: "biyori — A quiet weather & info companion for small independent lodges",
+    back: "← Back",
+    toggle: "日本語",
+    ruby: "biyori (日和)  —  a good day for the mountain",
+    tagline: "A small, gentle tool to help the independent lodges that welcome us home stay open one season longer.",
+    storyKicker: "Story",
+    storyTitle: "Born from 25 winters returning to the same mountain",
+    storyParas: [
+      "For 25 years, I have returned to the same ski mountain every winter. Over those years, I watched two beloved family-run lodges—places that always greeted me with a warm \"welcome back\"—quietly turn off their lights for good.",
+      "Many places are remembered as convenient, yet only small, independent lodges truly become a second home you long to return to each season. Behind that warmth, solo hosts quietly carry endless daily tasks, weather questions, and language barriers.",
+      "biyori was built to sit quietly by the front desk of such lodges. Rather than a flashy platform, it aims to be a humble, thoughtful helper that sparks warm conversations between hosts and travelers—and helps keep a cherished lodge's light glowing even one year longer."
+    ],
+    philKicker: "Philosophy",
+    philTitle: "Three principles of subtractive design",
+    phils: [
+      [
+        "01",
+        "The lodge is the hero; technology stays backstage",
+        "No ads, no sign-ups, no app store installs. The moment a guest scans a QR code, it feels like the lodge's own quiet, custom-made board."
+      ],
+      [
+        "02",
+        "Kind to busy hands on a snowy morning",
+        "Hosts can post a daily note from their phone in a single tap—even on a simple smartphone. Notes written in Japanese are gently translated into natural English for international guests."
+      ],
+      [
+        "03",
+        "Light enough to run for years at near-zero cost",
+        "Built on lightweight static pages and edge functions: elevation-aware forecasts, same-day-last-year weather, and live cams in one place. Japan-specific radar and alerts activate automatically in Japan and step aside cleanly anywhere else in the world."
+      ]
+    ],
+    viewsKicker: "Structure",
+    viewsTitle: "Three views powered by a single JSON file",
+    views: [
+      [
+        "/p/{slug}/",
+        "Guest Mobile PWA",
+        "Elevation-aware hourly & 14-day forecast, same day last year, live cams, offline QR sharing, and 1-tap driving directions."
+      ],
+      [
+        "/m/{slug}/",
+        "Front-Desk Signage",
+        "A scroll-free widescreen lobby display designed for TVs and side monitors, auto-refreshing weather and live host notes."
+      ],
+      [
+        "/owner/{slug}/",
+        "10-Second Host Note",
+        "No login screens. Bookmark a private QR once to post one-tap updates or voice notes straight to the lobby display and guest phones."
+      ]
+    ],
+    ossKicker: "Open Source",
+    ossTitle: "For independent lodges and engineers everywhere",
+    ossParas: [
+      "The web app and edge APIs of biyori are shared as open-source software so anyone can fork, adapt, and run it for their own lodge—or for a favorite local mountain hut they want to support.",
+      "Deploy to Cloudflare Pages with KV (both offer generous free tiers) and add one simple JSON file with coordinates and camera links. No build pipeline required."
+    ],
+    ossPills: ["AGPL-3.0 License", "Cloudflare Pages + KV", "No Tracking", "BYOK (API Key Optional)"],
+    ossBtn: "View on GitHub ↗",
+    ossSoon: "📦 Public GitHub repository preparing for release (Dec 2026)",
+    asis: "Provided completely free and AS-IS without warranty or individual support. Built with privacy first: no analytics trackers, no personal data collection, and saved guest destinations stay strictly inside the guest's own device.",
+    footer: "Weather data: Open-Meteo  /  Japan Radar, Satellite, Warnings &amp; Maps: JMA  /  Map tiles: GSI Japan<br>biyori — Keep the lodge light warm."
+  }
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+}
+
+function render() {
+  const c = CONTENT[lang] || CONTENT.ja;
+  document.documentElement.lang = lang;
+  document.title = c.title;
+
+  const canBack = history.length > 1;
+  const backHtml = canBack
+    ? `<button type="button" class="nav-btn" id="btnBack">${esc(c.back)}</button>`
+    : `<span></span>`;
+
+  const ossActionHtml = GITHUB_REPO_URL
+    ? `<a class="oss-cta" href="${esc(GITHUB_REPO_URL)}" target="_blank" rel="noopener noreferrer">${esc(c.ossBtn)}</a>`
+    : `<div class="oss-soon">${esc(c.ossSoon)}</div>`;
+
+  document.getElementById("app").innerHTML = `
+    <div class="nav-row">
+      ${backHtml}
+      <button type="button" class="nav-btn" id="btnLang">🌐 ${esc(c.toggle)}</button>
+    </div>
+
+    <header class="hero">
+      <img class="brand-icon" src="/icon-192.png" alt="biyori" onerror="this.style.display='none'" />
+      <h1 class="brand-name">biyori</h1>
+      <div class="brand-ruby">${esc(c.ruby)}</div>
+      <div class="accent-rule"></div>
+      <p class="tagline">${esc(c.tagline)}</p>
+    </header>
+
+    <section>
+      <div class="sec-kicker">${esc(c.storyKicker)}</div>
+      <h2>${esc(c.storyTitle)}</h2>
+      <div class="story-box">
+        ${c.storyParas.map((t) => `<p>${esc(t)}</p>`).join("")}
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-kicker">${esc(c.philKicker)}</div>
+      <h2>${esc(c.philTitle)}</h2>
+      <div class="list-grid">
+        ${c.phils.map(([num, ttl, desc]) => `
+          <div class="item-card">
+            <div class="item-num">${esc(num)}</div>
+            <div>
+              <h3 class="item-title">${esc(ttl)}</h3>
+              <p class="item-desc">${esc(desc)}</p>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-kicker">${esc(c.viewsKicker)}</div>
+      <h2>${esc(c.viewsTitle)}</h2>
+      <div class="views-grid">
+        ${c.views.map(([path, ttl, desc]) => `
+          <div class="view-card">
+            <div class="view-path">${esc(path)}</div>
+            <h3 class="view-title">${esc(ttl)}</h3>
+            <p class="view-desc">${esc(desc)}</p>
+          </div>
+        `).join("")}
+      </div>
+    </section>
+
+    <section class="oss-box">
+      <div class="sec-kicker">${esc(c.ossKicker)}</div>
+      <h2>${esc(c.ossTitle)}</h2>
+      ${c.ossParas.map((t) => `<p>${esc(t)}</p>`).join("")}
+      <div class="oss-meta">
+        ${c.ossPills.map((p) => `<span class="oss-pill">${esc(p)}</span>`).join("")}
+      </div>
+      ${ossActionHtml}
+      <div class="asis-note">${esc(c.asis)}</div>
+    </section>
+
+    <footer class="footer">${c.footer}</footer>
+  `;
+
+  const btnBack = document.getElementById("btnBack");
+  if (btnBack) btnBack.onclick = () => history.back();
+
+  document.getElementById("btnLang").onclick = () => {
+    lang = lang === "ja" ? "en" : "ja";
+    try { localStorage.setItem(LANG_KEY, lang); } catch (_) {}
+    render();
+  };
+}
+
+render();
+</script>
+</body>
+</html>

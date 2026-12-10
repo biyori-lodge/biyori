@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>WEATHER &amp; LIVE MONITOR</title>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --card: rgba(30, 41, 59, 0.86);
+      --card-dark: rgba(15, 23, 42, 0.92);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --accent: #38BDF8;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 10px 10px 38px;
+      background-color: var(--bg);
+      background-repeat: no-repeat;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.6s ease;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.82) 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hdr-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .fac-name { font-size: clamp(1.0rem, 4.1vw, 1.16rem); font-weight: 800; line-height: 1.25; min-width: 0; }
+    .fac-sub { font-size: 0.74rem; color: #CBD5E1; margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill { padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: #FFF; }
+    .pill-snow { background: #0284C7; }
+    .pill-green { background: #059669; }
+    .btn-refresh, .btn-lang {
+      background: rgba(30, 41, 59, 0.9); color: #E2E8F0; border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px; padding: 7px 9px; min-height: 36px; font-size: 0.75rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .btn-lang { color: #7DD3FC; border-color: rgba(56, 189, 248, 0.45); }
+    .btn-refresh:active, .btn-lang:active { background: #334155; }
+
+    /* オフライン・キャッシュ表示バッジ */
+    .offline-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(217, 119, 6, 0.25); border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #FDE68A; border-radius: 8px; padding: 5px 10px;
+      font-size: 0.74rem; font-weight: 700; margin-bottom: 8px; width: 100%;
+    }
+
+    /* 最速2タップ・アクションバー */
+    .nav-bar-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+    .nav-bar-sub {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .nav-split { display: flex; align-items: stretch; min-width: 0; }
+    .q-btn {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      text-decoration: none; text-align: center; white-space: nowrap;
+      padding: 11px 8px; min-height: 44px; border-radius: 10px;
+      font-size: clamp(0.75rem, 3.2vw, 0.84rem); font-weight: 800; color: #F8FAFC;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    }
+    .q-btn:active { background: rgba(51, 65, 85, 0.9); transform: scale(0.99); }
+    .q-btn-sub { padding: 8px 6px; min-height: 36px; font-size: 0.74rem; font-weight: 700; }
+    .q-btn-route {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.35), rgba(14, 165, 233, 0.2));
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #E0F2FE;
+    }
+    .q-btn-home {
+      flex: 1 1 auto;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.34), rgba(5, 150, 105, 0.2));
+      border-color: rgba(52, 211, 153, 0.62);
+      color: #D1FAE5;
+    }
+    .q-btn-home.unset {
+      background: rgba(15, 23, 42, 0.76);
+      border-color: rgba(148, 163, 184, 0.4);
+      color: #E2E8F0;
+    }
+    .q-btn-home.has-gear { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: 0; }
+    .q-btn-gear {
+      flex: 0 0 38px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 0 10px 10px 0;
+      border: 1px solid rgba(52, 211, 153, 0.62);
+      border-left: 1px solid rgba(52, 211, 153, 0.3);
+      background: rgba(6, 78, 59, 0.55);
+      color: #A7F3D0;
+      font-size: 0.85rem; cursor: pointer;
+    }
+    .q-btn-gear:active { background: rgba(16, 185, 129, 0.45); }
+
+    /* 気象庁 警報・注意報帯（発表中のみ表示） */
+    .warn-bar {
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.4;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .warn-advisory { background: rgba(120, 53, 15, 0.88); border: 1px solid #FBBF24; color: #FFFBEB; }
+    .warn-warning  { background: rgba(127, 29, 29, 0.92); border: 1px solid #F87171; color: #FEF2F2; }
+    .warn-special  { background: rgba(88, 28, 135, 0.94); border: 1px solid #C084FC; color: #FAF5FF; }
+
+    /* オーナーひと言カード */
+    .note-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92) 0%, rgba(51, 65, 85, 0.84) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.48);
+      border-left: 4px solid #FBBF24;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      backdrop-filter: blur(6px);
+    }
+    .note-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .note-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(251, 191, 36, 0.18); color: #FDE68A;
+      border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 999px;
+      padding: 1px 8px; font-size: 0.72rem; font-weight: 800;
+    }
+    .note-ts { font-size: 0.71rem; color: #CBD5E1; white-space: nowrap; }
+    .note-main { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+    .note-body { font-size: 0.9rem; font-weight: 700; color: #FFFFFF; line-height: 1.45; word-break: break-word; min-width: 0; }
+    .btn-like {
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 10px; min-height: 34px; border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(15, 23, 42, 0.72); color: #FDE68A;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .btn-like.liked { background: rgba(251, 191, 36, 0.25); border-color: #FBBF24; color: #FEF3C7; }
+    .note-more-btn {
+      margin-top: 6px; padding: 0; border: 0; background: transparent;
+      color: #7DD3FC; font-size: 0.73rem; font-weight: 700; cursor: pointer;
+    }
+    .note-log-list {
+      margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(148,163,184,0.3);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .note-log-item { font-size: 0.78rem; color: #E2E8F0; line-height: 1.4; }
+    .note-log-ts { color: #94A3B8; font-size: 0.71rem; margin-right: 6px; }
+
+    /* 去年の今日（昨年同日）1行メモ */
+    .ly-strip {
+      margin-top: 9px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: clamp(0.71rem, 2.9vw, 0.77rem);
+      color: #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      line-height: 1.35;
+    }
+    .ly-strip-lbl { color: #CBD5E1; font-weight: 700; white-space: nowrap; }
+    .ly-strip-val { font-weight: 700; white-space: nowrap; }
+
+    /* モーダル共通（自宅登録 & オフラインQR渡し） */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: flex-end; justify-content: center;
+      z-index: 200; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.center-modal { align-items: center; }
+    .modal-sheet {
+      width: 100%; max-width: 520px;
+      background: #0F172A; border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px; padding: 16px;
+      box-shadow: 0 -8px 28px rgba(0,0,0,0.55);
+    }
+    .modal-title { font-size: 1rem; font-weight: 800; margin: 0 0 6px; }
+    .modal-desc { font-size: 0.78rem; color: #CBD5E1; line-height: 1.5; margin: 0 0 10px; }
+    .modal-input {
+      width: 100%; padding: 12px; border-radius: 10px;
+      border: 1px solid #475569; background: #1E293B; color: #FFFFFF;
+      font-size: 1rem; margin-bottom: 8px;
+    }
+    .modal-input:focus { outline: none; border-color: #38BDF8; }
+    .modal-privacy {
+      font-size: 0.72rem; color: #A7F3D0; background: rgba(6, 78, 59, 0.42);
+      border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 8px;
+      padding: 7px 10px; margin-bottom: 12px; line-height: 1.45;
+    }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+    .m-btn {
+      padding: 12px 10px; border-radius: 10px; font-size: 0.86rem; font-weight: 800;
+      border: 0; cursor: pointer;
+    }
+    .m-btn-cancel { background: #1E293B; color: #CBD5E1; border: 1px solid #475569; }
+    .m-btn-save { background: #10B981; color: #022C22; }
+    .m-btn-clear {
+      margin-top: 8px; width: 100%; padding: 8px; border-radius: 8px;
+      background: transparent; border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #FCA5A5; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* 白背景の高視認QRモーダル */
+    .qr-sheet {
+      width: 100%; max-width: 360px;
+      background: #FFFFFF; color: #0F172A;
+      border-radius: 18px; padding: 18px 16px 16px;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.65);
+    }
+    .qr-sheet-title { font-size: 1.02rem; font-weight: 800; color: #0F172A; margin-bottom: 2px; }
+    .qr-sheet-sub { font-size: 0.76rem; color: #475569; margin-bottom: 12px; }
+    .qr-svg-wrap {
+      width: 248px; height: 248px; margin: 0 auto 10px;
+      background: #FFFFFF; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid #E2E8F0;
+    }
+    .qr-svg-wrap svg, .qr-svg-wrap img { width: 100%; height: 100%; display: block; border-radius: 10px; }
+    .qr-sheet-note { font-size: 0.74rem; color: #475569; line-height: 1.45; margin-bottom: 12px; }
+    .qr-close-btn {
+      width: 100%; padding: 11px; border-radius: 10px; border: 0;
+      background: #0F172A; color: #FFFFFF; font-size: 0.88rem; font-weight: 800; cursor: pointer;
+    }
+
+    /* 下部：仲間に渡すQRシェアカード */
+    .share-card {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-top: 10px;
+    }
+    .share-title { font-size: 0.82rem; font-weight: 800; color: #E0F2FE; margin-bottom: 4px; }
+    .share-desc { font-size: 0.72rem; color: #94A3B8; line-height: 1.45; margin-bottom: 9px; }
+    .share-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .share-btn {
+      padding: 10px 8px; min-height: 40px; border-radius: 9px;
+      font-size: 0.78rem; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .share-btn-qr { background: #FFFFFF; color: #0F172A; border: 0; }
+    .share-btn-link {
+      background: rgba(30, 41, 59, 0.92); color: #E2E8F0;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .hero-snow { background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 58, 138, 0.86) 100%); }
+    .hero-green { background: linear-gradient(135deg, rgba(6, 78, 59, 0.9) 0%, rgba(4, 120, 87, 0.86) 100%); }
+    .hero-date-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 6px; font-size: 0.78rem; color: #BAE6FD; font-weight: 700;
+    }
+    .btn-today {
+      background: rgba(15, 23, 42, 0.72); color: #F8FAFC;
+      border: 1px solid rgba(186, 230, 253, 0.55); border-radius: 999px;
+      padding: 4px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .hero-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.16);
+      padding-bottom: 8px; margin-bottom: 8px;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px;
+      font-size: clamp(0.76rem, 3.2vw, 0.83rem); color: #E2E8F0;
+    }
+    .sec-title {
+      font-size: 0.88rem; font-weight: 700; margin: 0 0 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .sec-hint { font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+    .chart-scroll {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      background: var(--card-dark); border-radius: 8px; border: 1px solid #1E293B;
+      padding: 4px 0;
+    }
+    .tabs { display: flex; gap: 5px; margin-bottom: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .tab-btn {
+      flex: 1 1 0; padding: 8px 6px; min-height: 36px; border-radius: 8px;
+      border: 1px solid #475569; background: #0F172A; color: #CBD5E1;
+      font-size: 0.73rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+      text-align: center;
+    }
+    .tab-btn.active { background: #0284C7; border-color: #38BDF8; color: #FFF; }
+    .media-box {
+      position: relative; width: 100%; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); background: #020617;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .media-box img { width: 100%; height: auto; display: block; }
+    .media-fallback {
+      display: none; padding: 24px 14px; text-align: center;
+      color: #CBD5E1; font-size: 0.8rem; line-height: 1.5;
+    }
+    .pin-wrap { position: relative; display: block; width: 100%; }
+    .pin-dot {
+      position: absolute; width: 11px; height: 11px;
+      background: #EF4444; border: 2px solid #FFF; border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.5); pointer-events: none;
+      z-index: 5;
+    }
+
+    /* 地上天気図 3枚重ねクロスフェード */
+    .wmap-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .wmap-step-lbl { font-size: 0.75rem; font-weight: 800; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wmap-pills { display: flex; gap: 4px; flex-shrink: 0; }
+    .wmap-pill {
+      padding: 4px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      border: 1px solid #475569; background: #0F172A; color: #94A3B8;
+      cursor: pointer; transition: all 0.3s ease;
+    }
+    .wmap-pill.active { background: #0284C7; border-color: #38BDF8; color: #FFF; }
+    .wmap-sizer { width: 100%; height: auto; display: block; visibility: hidden; pointer-events: none; }
+    .wmap-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; will-change: opacity; }
+
+    /* 雨雪レーダー（宿中心・半径100km） */
+    .radar-stage {
+      position: relative; width: 100%; aspect-ratio: 1 / 1;
+      border-radius: 8px; overflow: hidden; border: 1px solid var(--border);
+      background: #0B1220; user-select: none;
+    }
+    .radar-layer { position: absolute; inset: 0; pointer-events: none; }
+    .radar-layer img { position: absolute; display: block; image-rendering: auto; }
+    .radar-base img { filter: invert(0.92) hue-rotate(180deg) brightness(0.76) contrast(1.08) saturate(0.6); }
+    .radar-rain { opacity: 0.82; }
+    .radar-snow { opacity: 0.88; }
+    .radar-snow.blend-mode { filter: hue-rotate(48deg) saturate(1.3) brightness(1.16); opacity: 0.84; }
+    .radar-ring {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      border-radius: 50%; border: 1px dashed rgba(248, 250, 252, 0.34); pointer-events: none;
+    }
+    .radar-ring-50 { width: 50%; height: 50%; }
+    .radar-ring-100 { width: 99%; height: 99%; border-color: rgba(248, 250, 252, 0.22); }
+    .radar-ring-lbl {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: 9.5px; font-weight: 700; color: rgba(226, 232, 240, 0.78);
+      background: rgba(15, 23, 42, 0.65); padding: 0 4px; border-radius: 4px; pointer-events: none;
+    }
+    .radar-badge-top {
+      position: absolute; top: 8px; left: 8px;
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(148, 163, 184, 0.38);
+      border-radius: 999px; padding: 3px 9px; font-size: 0.73rem; font-weight: 800; color: #F8FAFC; z-index: 5;
+    }
+    .r-tag { padding: 1px 6px; border-radius: 999px; font-size: 0.65rem; font-weight: 800; }
+    .r-tag-past { background: #475569; color: #E2E8F0; }
+    .r-tag-now { background: #0284C7; color: #FFF; }
+    .r-tag-fcst { background: #D97706; color: #FFF; }
+    .radar-ctrl { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .radar-play-btn {
+      background: #0284C7; color: #FFF; border: 0; border-radius: 8px;
+      padding: 7px 11px; min-height: 36px; font-size: 0.76rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .radar-play-btn.paused { background: #334155; }
+    .radar-slider { flex: 1; accent-color: #38BDF8; cursor: pointer; }
+    .radar-modes { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .mode-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+    .mode-pill {
+      padding: 5px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+      border: 1px solid #475569; background: #0F172A; color: #CBD5E1; cursor: pointer;
+    }
+    .mode-pill.active { background: #0284C7; border-color: #38BDF8; color: #FFF; }
+    .radar-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.68rem; color: #CBD5E1; margin-top: 6px; }
+    .leg-item { display: inline-flex; align-items: center; gap: 4px; }
+    .leg-bar { display: inline-block; width: 42px; height: 7px; border-radius: 4px; }
+    .leg-rain { background: linear-gradient(90deg, #93C5FD, #2563EB, #FACC15, #EF4444); }
+    .leg-snow { background: linear-gradient(90deg, #E9D5FF, #C084FC, #E879F9, #DB2777); }
+    .radar-credit { font-size: 0.68rem; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .cam-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 0.74rem; color: var(--muted); gap: 8px; }
+    .cam-meta a { color: var(--accent); text-decoration: none; font-weight: 700; white-space: nowrap; }
+
+    /* 2週間行 */
+    .day-row {
+      display: grid;
+      grid-template-columns: minmax(70px, 84px) 28px minmax(42px, 1fr) minmax(54px, 64px) minmax(48px, 58px) 34px 12px;
+      align-items: center; gap: 3px;
+      padding: 9px 5px;
+      border: 1px solid transparent;
+      border-bottom: 1px solid rgba(148,163,184,0.14);
+      border-radius: 7px;
+      font-size: clamp(0.73rem, 3.1vw, 0.8rem);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      -webkit-tap-highlight-color: rgba(56, 189, 248, 0.25);
+    }
+    .day-row:last-child { border-bottom-color: transparent; }
+    .day-row:active { background: rgba(56,189,248,0.16); }
+    .day-selected { background: rgba(56,189,248,0.18); border: 1px solid #38BDF8 !important; }
+    .day-date { font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 3px; min-width: 0; }
+    .today-tag { font-size: 0.58rem; background: #0284C7; color: #FFF; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+    .day-sat { color: #93C5FD; }
+    .day-sun { color: #FCA5A5; }
+    .day-icon { font-size: 1.15rem; text-align: center; }
+    .day-desc { color: #CBD5E1; font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .day-temp { text-align: right; font-weight: 700; white-space: nowrap; }
+    .day-metric { text-align: right; color: var(--accent); font-weight: 700; font-size: 0.73rem; white-space: nowrap; }
+    .day-prob { text-align: right; color: #7DD3FC; font-size: 0.71rem; white-space: nowrap; }
+    .day-arrow { text-align: right; color: #64748B; font-weight: 700; font-size: 0.85rem; }
+    .day-selected .day-arrow { color: #38BDF8; }
+    @media (max-width: 360px) {
+      .day-row { grid-template-columns: 70px 26px 1fr 56px 48px 10px; }
+      .day-prob { display: none; }
+    }
+
+    .cta-group { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .cta-btn {
+      display: block; text-align: center; text-decoration: none;
+      padding: 12px 14px; border-radius: 10px; font-weight: 800; font-size: 0.9rem;
+    }
+    .cta-tel { background: #0284C7; color: #FFF; }
+    .cta-mail { background: #0F766E; color: #FFF; }
+    .cta-hp { background: rgba(30, 41, 59, 0.9); color: #F8FAFC; border: 1px solid #475569; }
+    .footer-note { text-align: center; font-size: 0.71rem; color: var(--muted); margin-top: 14px; line-height: 1.6; }
+    .biyori-credit {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+    }
+    .biyori-credit a {
+      color: rgba(148, 163, 184, 0.68);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .biyori-credit a:hover { color: #CBD5E1; }
+    .err-box { background: #450A0A; border: 1px solid #EF4444; color: #FECACA; padding: 14px; border-radius: 10px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <div class="card" style="text-align:center; padding:32px; color:#94A3B8;">Loading weather data...</div>
+  </div>
+
+  <!-- 自宅・次の目的地登録ボトムシート（スマホ内保存のみ・外部送信ゼロ） -->
+  <div class="modal-backdrop" id="homeModal" role="dialog" aria-modal="true" aria-labelledby="homeModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-title" id="homeModalTitle"></div>
+      <p class="modal-desc" id="homeModalDesc"></p>
+      <input type="text" class="modal-input" id="homeDestInput" autocomplete="street-address" />
+      <div class="modal-privacy" id="homeModalPrivacy"></div>
+      <div class="modal-actions">
+        <button type="button" class="m-btn m-btn-cancel" id="btnHomeCancel"></button>
+        <button type="button" class="m-btn m-btn-save" id="btnHomeSave"></button>
+      </div>
+      <button type="button" class="m-btn-clear" id="btnHomeClear" style="display:none;"></button>
+    </div>
+  </div>
+
+  <!-- 仲間に渡す用：高視認・白背景オフラインQRモーダル -->
+  <div class="modal-backdrop center-modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="qr-sheet">
+      <div class="qr-sheet-title" id="qrModalTitle"></div>
+      <div class="qr-sheet-sub" id="qrModalSub"></div>
+      <div class="qr-svg-wrap" id="qrSvgWrap"></div>
+      <div class="qr-sheet-note" id="qrModalNote"></div>
+      <button type="button" class="qr-close-btn" id="btnQrClose"></button>
+    </div>
+  </div>
+
+<script>
+const WEEKDAYS = {
+  ja: ["日", "月", "火", "水", "木", "金", "土"],
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+};
+const WMO_MAP = {
+  0:  ["☀️", "快晴", "Clear"],
+  1:  ["🌤️", "晴れ", "Sunny"],
+  2:  ["⛅", "晴時々曇", "Partly Cloudy"],
+  3:  ["☁️", "曇り", "Cloudy"],
+  45: ["🌫️", "霧", "Fog"],
+  48: ["🌫️", "着氷霧", "Rime Fog"],
+  51: ["🌦️", "霧雨(弱)", "Light Drizzle"],
+  53: ["🌦️", "霧雨", "Drizzle"],
+  55: ["🌧️", "霧雨(強)", "Heavy Drizzle"],
+  56: ["🌧️", "凍霧雨", "Freezing Drizzle"],
+  57: ["🌧️", "凍霧雨(強)", "Heavy Frz Drizzle"],
+  61: ["☔", "小雨", "Light Rain"],
+  63: ["🌧️", "雨", "Rain"],
+  65: ["🌧️", "大雨", "Heavy Rain"],
+  66: ["🌧️", "凍雨", "Freezing Rain"],
+  67: ["🌧️", "凍雨(強)", "Heavy Frz Rain"],
+  71: ["❄️", "小雪", "Light Snow"],
+  73: ["❄️", "雪", "Snow"],
+  75: ["⛄", "大雪", "Heavy Snow"],
+  77: ["❄️", "霧雪", "Snow Grains"],
+  80: ["🌦️", "にわか雨", "Showers"],
+  81: ["🌧️", "強にわか雨", "Heavy Showers"],
+  82: ["⛈️", "激しい雨", "Violent Showers"],
+  85: ["🌨️", "にわか雪", "Snow Showers"],
+  86: ["⛄", "強い雪", "Heavy Snow Shwr"],
+  95: ["⛈️", "雷雨", "Thunderstorm"],
+  96: ["⛈️", "雹を伴う雷雨", "T-Storm w/ Hail"],
+  99: ["⛈️", "激しい雷雨", "Severe T-Storm"]
+};
+const JMA_WARN_EN = {
+  "32": "Blizzard Emergency Warning", "33": "Heavy Rain Emergency Warning",
+  "35": "Storm Emergency Warning", "36": "Heavy Snow Emergency Warning",
+  "37": "High Waves Emergency Warning", "38": "Storm Surge Emergency Warning",
+  "02": "Blizzard Warning", "03": "Heavy Rain Warning", "04": "Flood Warning",
+  "05": "Storm Warning", "06": "Heavy Snow Warning", "07": "High Waves Warning",
+  "08": "Storm Surge Warning", "10": "Heavy Rain Advisory", "12": "Heavy Snow Advisory",
+  "13": "Gale & Snow Advisory", "14": "Thunderstorm Advisory", "15": "Gale Advisory",
+  "16": "High Waves Advisory", "17": "Snow Melting Advisory", "18": "Flood Advisory",
+  "19": "Storm Surge Advisory", "20": "Dense Fog Advisory", "21": "Dry Air Advisory",
+  "22": "Avalanche Advisory", "23": "Low Temp Advisory", "24": "Frost Advisory",
+  "25": "Ice Accretion Advisory", "26": "Snow Accretion Advisory", "27": "Weather Advisory"
+};
+const WIND_DIRS_JA = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+const WIND_DIRS_EN = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const WIND_ARROWS  = ["↓","↙","↙","↙","←","↖","↖","↖","↑","↗","↗","↗","→","↘","↘","↘"];
+
+const HOME_DEST_KEY = "pw_home_dest_v1";
+const LIKED_NOTES_KEY = "pw_liked_notes_v1";
+const LANG_STORAGE_KEY = "pw_lang_v1";
+
+const I18N = {
+  ja: {
+    titleSuffix: "気象＆ライブモニター",
+    elev: "標高",
+    toInn: "🚗 宿へ行く",
+    noCoords: "🚗 宿位置未設定",
+    homeRoute: "🏠 帰宅ルート",
+    homeSetup: "🏠 自宅登録(1タップ帰宅)",
+    homeEditAria: "帰宅先を変更",
+    roadInfo: "🛣️ JARTIC道路規制",
+    callShort: "📞 宿へ電話",
+    emailShort: "✉️ メール",
+    hpShort: "🌐 公式HP",
+    warnActive: " 発表中",
+    noteDefaultTitle: "施設からのひと言",
+    noteSeasonSuffix: "の便り",
+    noteUpd: "更新",
+    noteTodayUpd: "本日更新",
+    likeBtn: "👍 見たよ",
+    likeThanks: "👍 ありがとう！",
+    likeDone: "👍 見たよ済",
+    noteMoreOpen: (n) => `今日の前のひと言を見る（+${n}件）▾`,
+    noteMoreClose: "閉じる ▴",
+    heroToday: (d) => `📍 本日 ${d} の概況`,
+    heroDay: (d) => `📅 ${d} のピンポイント予報`,
+    backToday: "↩ 本日へ戻す",
+    snowLbl: "❄️ 予想降雪",
+    rainLbl: "☔ 予想降水",
+    probLbl: "☔ 降水確率",
+    windLbl: "💨 風",
+    lastYearToday: "去年の今日",
+    lastYearSame: "昨年同日",
+    hourlyToday: "📈 時間別予報（現在−3h〜翌朝以降）",
+    hourlyDay: (d) => `📈 ${d} の時間別予報（0〜23時）`,
+    swipeHint: "← 横スワイプ →",
+    noHourly: "この日の時間別予報データはありません",
+    nowMark: "▼現在",
+    camTitle: "📹 周辺ライブカメラ",
+    camErr: "📹 現在、カメラ映像を取得できません。<br/>下の「公式を見る」リンクからご確認ください。",
+    camLinkHint: "下の公式リンクからご確認ください。",
+    camOfficial: "🔗 公式を見る ↗",
+    jmaTitle: "🌧️❄️ レーダー・ひまわり・天気図",
+    tabRadar: "🌧️❄️ 雨雪レーダー",
+    tabSat: "🛰️ ひまわり6h",
+    tabWmap: "🗺️ 天気図",
+    radarNoCoords: "施設の緯度・経度が未設定のためレーダーを表示できません。",
+    radarLoading: "雨雪レーダー（半径100km）を読み込み中...",
+    radarErr: "雨雪レーダーデータを取得できませんでした（通信環境をご確認ください）。",
+    loadingShort: "読込中...",
+    btnPause: "⏸️ 停止",
+    btnPlay: "▶️ 再生",
+    tagNow: "現在",
+    tagPast: "過去",
+    tagFcst: "予想",
+    modeBoth: "🌧️❄️ 雨＋雪",
+    modeRain: "🌧️ 雨のみ",
+    snowDepth: "積雪深",
+    snow3h: "雪(3h)",
+    radarRange: "宿中心・半径100km",
+    legRain: "雨(弱→強)",
+    legSnow: (s) => `${s}(弱→強)`,
+    radarNote: "過去3h〜未来6h（滑らかクロスフェード）",
+    radarSrc: "出典: 気象庁・国土地理院",
+    wmapNow: "実況",
+    wmapLatest: "最新",
+    wmapTomorrow: "翌日",
+    wmapDay2: "翌々日",
+    wmapErr: "天気図を取得できませんでした。",
+    wmapTapHint: "タップまたは右上ボタンで即時切替",
+    wmapSrc: "出典: 気象庁 天気図",
+    satErr: "衛星画像を取得できませんでした。",
+    satLoadErr: "🛰️ 衛星画像を読み込めませんでした（通信環境をご確認ください）。",
+    daysTitle: "📅 向こう2週間のピンポイント予報",
+    daysHint: "タップで上を切替",
+    todayTag: "今日",
+    ctaTel: (name, tel) => `📞 ${name}へ電話する（${tel}）`,
+    ctaMail: (name) => `✉️ ${name}へメールで問い合わせる`,
+    ctaHp: "🌐 宿の公式ホームページを見る ↗",
+    shareTitle: "📲 仲間にこの天気アプリを渡す",
+    shareDesc: "ゲレンデやゴンドラでもそのまま読み取れます（オフラインQR対応・転載フリー）。",
+    shareBtnQr: "📱 QRコードを表示",
+    shareBtnLink: "📤 共有 / URLコピー",
+    shareCopied: "✅ URLをコピーしました！",
+    qrNote: "スマホのカメラで読み取るとそのまま開きます（電波が弱い場所でも表示可能）",
+    closeBtn: "閉じる",
+    homeTitle: "🏠 自宅（帰り先）の1タップ登録",
+    homeDesc: "ご自宅の住所・駅名・最寄りICなどを一度だけ入れておくと、次からは<strong>アプリを開いて1タップ</strong>で現在地からの渋滞・所要時間ルートが開きます。",
+    homePlaceholder: "例：〇〇市△△ / 東京駅 / 〇〇IC",
+    homePrivacy: "🔒 <strong>プライバシー安心設計：</strong>入力した場所はこのスマホの中にだけ保存され、宿や外部サーバーへは一切送信されません（最寄りIC名や駅名だけの登録もおすすめです）。",
+    homeSave: "保存してルートを開く",
+    homeClear: "🗑️ 登録した帰り先を削除する",
+    offlinePre: (hm) => `📡 保存データを先行表示中（${hm}時点）…最新を確認しています`,
+    offlineKeep: "📡 オフライン表示中（前回の保存データ・ルート案内はそのまま使えます）",
+    netWarnKeep: "📡 通信が不安定なため前回の保存データを表示中（ルート案内はそのまま使えます）",
+    errNotFound: (s) => `施設データ（<code>${s}</code>）が見つかりません。URLをご確認ください。`,
+    errWeather: "気象データの取得に失敗しました。しばらくして「更新」を押してください。",
+    footerHtmlJp: "スマホの「共有 → ホーム画面に追加」で、いつでもこのエリアの空とルートを最速チェックできます。<br/>気象: Open-Meteo / 衛星・レーダー・警報・天気図: 気象庁 / 地図: 国土地理院 / 道路: JARTIC",
+    footerHtmlGlobal: "スマホの「共有 → ホーム画面に追加」で、いつでもこのエリアの空とルートを最速チェックできます。<br/>気象: Open-Meteo"
+  },
+  en: {
+    titleSuffix: "Weather & Live Monitor",
+    elev: "Elev.",
+    toInn: "🚗 Route to Lodge",
+    noCoords: "🚗 Location unset",
+    homeRoute: "📍 Saved Route",
+    homeSetup: "📍 Save Next Stop",
+    homeEditAria: "Edit saved destination",
+    roadInfo: "🛣️ Road Info (JP)",
+    callShort: "📞 Call",
+    emailShort: "✉️ Email",
+    hpShort: "🌐 Official Site",
+    warnActive: " Active",
+    noteDefaultTitle: "Host's Note",
+    noteSeasonSuffix: " note",
+    noteUpd: "upd",
+    noteTodayUpd: "Updated today",
+    likeBtn: "👍 Helpful",
+    likeThanks: "👍 Thanks!",
+    likeDone: "👍 Sent",
+    noteMoreOpen: (n) => `View earlier notes (+${n}) ▾`,
+    noteMoreClose: "Hide ▴",
+    heroToday: (d) => `📍 Today ${d}`,
+    heroDay: (d) => `📅 ${d} Forecast`,
+    backToday: "↩ Back to Today",
+    snowLbl: "❄️ Snowfall",
+    rainLbl: "☔ Rainfall",
+    probLbl: "☔ Precip",
+    windLbl: "💨 Wind",
+    lastYearToday: "Same day last year",
+    lastYearSame: "Last year",
+    hourlyToday: "📈 Hourly Forecast (-3h to Tomorrow)",
+    hourlyDay: (d) => `📈 Hourly Forecast for ${d}`,
+    swipeHint: "← Swipe →",
+    noHourly: "No hourly forecast data for this day",
+    nowMark: "▼Now",
+    camTitle: "📹 Local Live Cams",
+    camErr: "📹 Live camera feed unavailable right now.<br/>Please check via the official link below.",
+    camLinkHint: "Please open the official camera page below.",
+    camOfficial: "🔗 Official Cam ↗",
+    jmaTitle: "🌧️❄️ Radar, Satellite & Weather Map",
+    tabRadar: "🌧️❄️ Rain/Snow Radar",
+    tabSat: "🛰️ Satellite 6h",
+    tabWmap: "🗺️ Weather Map",
+    radarNoCoords: "Radar unavailable (lodge coordinates not set).",
+    radarLoading: "Loading 100km Rain & Snow Radar...",
+    radarErr: "Could not load radar data. Please check your connection.",
+    loadingShort: "Loading...",
+    btnPause: "⏸️ Pause",
+    btnPlay: "▶️ Play",
+    tagNow: "Now",
+    tagPast: "Past",
+    tagFcst: "Fcst",
+    modeBoth: "🌧️❄️ Rain + Snow",
+    modeRain: "🌧️ Rain Only",
+    snowDepth: "Snow Depth",
+    snow3h: "Snow (3h)",
+    radarRange: "100km around lodge",
+    legRain: "Rain (Light→Heavy)",
+    legSnow: (s) => `${s} (Light→Heavy)`,
+    radarNote: "Past 3h to +6h forecast",
+    radarSrc: "Source: JMA / GSI Japan",
+    wmapNow: "Now",
+    wmapLatest: "Latest",
+    wmapTomorrow: "Next day",
+    wmapDay2: "Day +2",
+    wmapErr: "Could not load weather map.",
+    wmapTapHint: "Tap map or pills to switch",
+    wmapSrc: "Source: JMA Weather Map",
+    satErr: "Could not load satellite imagery.",
+    satLoadErr: "🛰️ Satellite image unavailable right now.",
+    daysTitle: "📅 14-Day Pinpoint Forecast",
+    daysHint: "Tap a day",
+    todayTag: "Today",
+    ctaTel: (name, tel) => `📞 Call ${name} (${tel})`,
+    ctaMail: (name) => `✉️ Email ${name}`,
+    ctaHp: "🌐 Visit Official Website ↗",
+    shareTitle: "📲 Share This Weather App",
+    shareDesc: "Show this QR on the lift or gondola — works offline and free to share.",
+    shareBtnQr: "📱 Show QR Code",
+    shareBtnLink: "📤 Share / Copy Link",
+    shareCopied: "✅ Link Copied!",
+    qrNote: "Scan with any smartphone camera — works even with weak mountain signal",
+    closeBtn: "Close",
+    homeTitle: "📍 Save Your Next Stop / Station",
+    homeDesc: "Save your next stop (e.g., Shinkansen station, airport, or home) once for <strong>1-tap driving directions</strong> with live traffic.",
+    homePlaceholder: "e.g. Tokyo Station / Narita Airport",
+    homePrivacy: "🔒 <strong>Privacy first:</strong> Saved only on your phone — never sent to the lodge or any external server.",
+    homeSave: "Save & Open Route",
+    homeClear: "🗑️ Clear saved destination",
+    offlinePre: (hm) => `📡 Showing cached data (${hm})… checking for updates`,
+    offlineKeep: "📡 Offline mode (cached forecast & route shortcuts still work)",
+    netWarnKeep: "📡 Weak signal — showing cached forecast (route shortcuts still work)",
+    errNotFound: (s) => `Site data (<code>${s}</code>) not found. Please check the URL.`,
+    errWeather: "Could not load weather data. Please tap refresh shortly.",
+    footerHtmlJp: "Tap Share → \"Add to Home Screen\" for instant access to local snow, radar & live cams.<br/>Weather: Open-Meteo / Radar, Satellite, Warnings & Maps: JMA / Map: GSI Japan",
+    footerHtmlGlobal: "Tap Share → \"Add to Home Screen\" for instant access to local snow, weather & live cams.<br/>Weather: Open-Meteo"
+  }
+};
+
+function lsGet(key, fallback = null) {
+  try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch (_) { return fallback; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, val); } catch (_) {}
+}
+function lsDel(key) {
+  try { localStorage.removeItem(key); } catch (_) {}
+}
+
+function detectInitialLang() {
+  const qp = new URLSearchParams(location.search).get("lang");
+  if (qp === "en" || qp === "ja") return qp;
+  const saved = lsGet(LANG_STORAGE_KEY, "");
+  if (saved === "en" || saved === "ja") return saved;
+  const navLang = String(navigator.language || (navigator.languages && navigator.languages[0]) || "ja").toLowerCase();
+  return navLang.startsWith("ja") ? "ja" : "en";
+}
+
+let currentLang = detectInitialLang();
+let currentBundle = null;
+let currentIsCached = false;
+let currentCachedHm = "";
+let radarCache = null;
+let radarCacheKey = "";
+let activeDayIdx = 0;
+
+function L() { return I18N[currentLang] || I18N.ja; }
+function getSavedHomeDest() { return String(lsGet(HOME_DEST_KEY, "") || "").trim(); }
+function getLikedSet() {
+  try { return new Set(JSON.parse(lsGet(LIKED_NOTES_KEY, "[]") || "[]")); } catch (_) { return new Set(); }
+}
+function markNoteLiked(noteId) {
+  const s = getLikedSet();
+  s.add(noteId);
+  lsSet(LIKED_NOTES_KEY, JSON.stringify(Array.from(s).slice(-50)));
+}
+function buildGoogleDirUrl(dest) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+}
+function isInJapan(lat, lon) {
+  return Number.isFinite(lat) && Number.isFinite(lon) && lat >= 20 && lat <= 46 && lon >= 122 && lon <= 154;
+}
+function isSnowSeasonFor(lat, monthNum) {
+  return Number(lat) < 0 ? [6, 7, 8, 9].includes(monthNum) : [12, 1, 2, 3].includes(monthNum);
+}
+function getWmo(code) {
+  const entry = WMO_MAP[Number(code)] || ["☁️", "曇り", "Cloudy"];
+  return [entry[0], currentLang === "en" ? entry[2] : entry[1]];
+}
+function getWind(deg, spd) {
+  const idx = Math.round(((Number(deg) || 0) % 360) / 22.5) % 16;
+  const s = (Number(spd) || 0).toFixed(1);
+  const dir = currentLang === "en" ? WIND_DIRS_EN[idx] : WIND_DIRS_JA[idx];
+  return { arrow: WIND_ARROWS[idx], text: `${dir} ${s}m/s` };
+}
+function getSiteNow(omRes) {
+  const rawOff = omRes?.utc_offset_seconds;
+  const offsetSec = Number.isFinite(Number(rawOff)) ? Number(rawOff) : 32400;
+  const d = new Date();
+  return new Date(d.getTime() + (d.getTimezoneOffset() * 60 + offsetSec) * 1000);
+}
+function parseLocalIso(isoStr) {
+  const m = String(isoStr || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), 0);
+}
+function shiftYearStr(ymd, deltaYears) {
+  const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return "";
+  const y = +m[1] + deltaYears;
+  const mo = +m[2];
+  let da = +m[3];
+  if (mo === 2 && da === 29) {
+    const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+    if (!isLeap) da = 28;
+  }
+  return `${y}-${String(mo).padStart(2, "0")}-${String(da).padStart(2, "0")}`;
+}
+function formatYmdSlash(ymd) {
+  const m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${+m[1]}/${+m[2]}/${+m[3]}` : String(ymd || "");
+}
+function parseTimeMinutes(hhmmStr, fallbackMin) {
+  const m = String(hhmmStr || "").match(/(\d{2}):(\d{2})$/);
+  return m ? (+m[1] * 60 + +m[2]) : fallbackMin;
+}
+function classifyWmoGroup(code) {
+  const c = Number(code);
+  if ([0, 1].includes(c)) return "clear";
+  if ([71, 73, 75, 77, 85, 86].includes(c)) return "snow";
+  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(c)) return "rain";
+  return "cloudy";
+}
+function applyAtmosphereTheme(isSnow, wmoCode, sunriseStr, sunsetStr, siteNow) {
+  const curMin = siteNow.getHours() * 60 + siteNow.getMinutes();
+  const srMin = parseTimeMinutes(sunriseStr, isSnow ? 405 : 300);
+  const ssMin = parseTimeMinutes(sunsetStr, isSnow ? 995 : 1110);
+
+  let phase = "night";
+  if (Math.abs(curMin - srMin) <= 45) phase = "dawn";
+  else if (Math.abs(curMin - ssMin) <= 45) phase = "dusk";
+  else if (curMin > srMin + 45 && curMin < ssMin - 45) phase = "day";
+
+  const w = classifyWmoGroup(wmoCode);
+  let top = "#0B1120", mid = "#0B1120", bot = "#0B1120";
+
+  if (isSnow) {
+    if (phase === "dawn") {
+      if (w === "clear" || w === "cloudy") { top = "#3D2448"; mid = "#1C294A"; }
+      else { top = "#1E344D"; mid = "#132238"; }
+    } else if (phase === "dusk") {
+      if (w === "clear" || w === "cloudy") { top = "#4B253A"; mid = "#1D2448"; }
+      else { top = "#1E2844"; mid = "#121A30"; }
+    } else if (phase === "day") {
+      if (w === "clear") { top = "#113D70"; mid = "#0E2444"; }
+      else if (w === "snow") { top = "#1D3E5E"; mid = "#132842"; }
+      else if (w === "rain") { top = "#1E2E40"; mid = "#131F2D"; }
+      else { top = "#28364C"; mid = "#162033"; }
+    } else {
+      if (w === "clear") { top = "#0D1B3F"; mid = "#0B132B"; bot = "#080D1A"; }
+      else { top = "#142033"; mid = "#0D1526"; bot = "#080D1A"; }
+    }
+  } else {
+    if (phase === "dawn") {
+      if (w === "clear" || w === "cloudy") { top = "#422F2A"; mid = "#183338"; }
+      else { top = "#16333A"; mid = "#0F2029"; }
+    } else if (phase === "dusk") {
+      if (w === "clear" || w === "cloudy") { top = "#4D2C26"; mid = "#1E293D"; }
+      else { top = "#1B2C35"; mid = "#111C26"; }
+    } else if (phase === "day") {
+      if (w === "clear") { top = "#0F4656"; mid = "#0C2B38"; }
+      else if (w === "rain") { top = "#14373B"; mid = "#0E232A"; }
+      else if (w === "snow") { top = "#1D3E5E"; mid = "#132842"; }
+      else { top = "#223636"; mid = "#142228"; }
+    } else {
+      if (w === "clear") { top = "#0C282B"; mid = "#0A1922"; bot = "#080E18"; }
+      else { top = "#112228"; mid = "#0B1520"; bot = "#080D18"; }
+    }
+  }
+
+  document.body.style.backgroundImage = `linear-gradient(180deg, ${top} 0%, ${mid} 32%, ${bot} 72%)`;
+  document.body.style.backgroundColor = bot;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute("content", top);
+}
+
+/* =========================================================================
+   過去1年前（昨年同日）14日分の一括取得＆永久キャッシュ（非ブロッキング）
+   ========================================================================= */
+function buildLastYearHtml(ds, isTodaySel, isSnow, lastYearMap) {
+  const rec = lastYearMap && ds ? lastYearMap[ds] : null;
+  if (!rec) return "";
+  const tx = L();
+  const [ic, wTxt] = getWmo(rec.code);
+  const mx = Number.isFinite(rec.max) ? rec.max.toFixed(1) : "-";
+  const mn = Number.isFinite(rec.min) ? rec.min.toFixed(1) : "-";
+  const met = isSnow
+    ? `❄️ ${Number(rec.snow || 0).toFixed(1)}cm`
+    : `☔ ${Number(rec.rain || 0).toFixed(1)}mm`;
+  const title = isTodaySel ? tx.lastYearToday : tx.lastYearSame;
+  return `
+    <div class="ly-strip">
+      <span class="ly-strip-lbl">🗓️ ${esc(title)} (${esc(formatYmdSlash(rec.lyDate))})</span>
+      <span class="ly-strip-val">${ic} ${esc(wTxt)} <span style="color:#FCA5A5">${mx}℃</span>/<span style="color:#93C5FD">${mn}℃</span> ・ ${met}</span>
+    </div>`;
+}
+
+async function fetchLastYearMap(slug, site, dTimes, tIdx) {
+  const lat = Number(site.lat), lon = Number(site.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0)) return {};
+  const targetDates = dTimes.slice(tIdx, Math.min(dTimes.length, tIdx + 14));
+  if (!targetDates.length) return {};
+
+  const lyDates = targetDates.map((d) => shiftYearStr(d, -1)).filter(Boolean);
+  if (!lyDates.length) return {};
+  const startLy = lyDates[0];
+  const endLy = lyDates[lyDates.length - 1];
+  const lyCacheKey = `pw_ly_v1_${slug}_${startLy}_${endLy}`;
+
+  try {
+    const cached = lsGet(lyCacheKey);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) return parsed;
+    }
+  } catch (_) {}
+
+  const apiKey = String(site.open_meteo_api_key || "").trim();
+  const archHost = apiKey ? "https://customer-archive-api.open-meteo.com" : "https://archive-api.open-meteo.com";
+  const url = `${archHost}/v1/archive?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}`
+    + (site.elevation ? `&elevation=${encodeURIComponent(site.elevation)}` : "")
+    + `&start_date=${encodeURIComponent(startLy)}&end_date=${encodeURIComponent(endLy)}`
+    + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=auto`
+    + (apiKey ? `&apikey=${encodeURIComponent(apiKey)}` : "");
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return {};
+    const data = await res.json();
+    const d = data?.daily;
+    if (!d || !Array.isArray(d.time)) return {};
+
+    const byLy = {};
+    for (let i = 0; i < d.time.length; i++) {
+      const k = String(d.time[i] || "").slice(0, 10);
+      if (!k) continue;
+      byLy[k] = {
+        lyDate: k,
+        code: Number(d.weather_code?.[i] ?? 3),
+        max: d.temperature_2m_max?.[i] != null ? Number(d.temperature_2m_max[i]) : NaN,
+        min: d.temperature_2m_min?.[i] != null ? Number(d.temperature_2m_min[i]) : NaN,
+        rain: Number(d.precipitation_sum?.[i] ?? 0),
+        snow: Number(d.snowfall_sum?.[i] ?? 0)
+      };
+    }
+
+    const out = {};
+    targetDates.forEach((ds) => {
+      const lyKey = shiftYearStr(ds, -1);
+      if (byLy[lyKey]) out[ds] = byLy[lyKey];
+    });
+    if (Object.keys(out).length > 0) lsSet(lyCacheKey, JSON.stringify(out));
+    return out;
+  } catch (_) {
+    return {};
+  }
+}
+
+/* =========================================================================
+   純JS・完全オフライン対応 ISO/IEC 18004 QRコードSVG生成（Version 1〜5 / ECC-L）
+   ========================================================================= */
+function buildOfflineQrSvg(text) {
+  const bytes = Array.from(new TextEncoder().encode(String(text || "")));
+  const SPECS = [
+    null,
+    { v: 1, n: 21, data: 19, ec: 7 },
+    { v: 2, n: 25, data: 34, ec: 10 },
+    { v: 3, n: 29, data: 55, ec: 15 },
+    { v: 4, n: 33, data: 80, ec: 20 },
+    { v: 5, n: 37, data: 108, ec: 26 }
+  ];
+  const spec = SPECS.find((s) => s && bytes.length <= s.data - 2);
+  if (!spec) return "";
+
+  const EXP = new Uint8Array(512);
+  const LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x >= 256) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+  const bits = [];
+  const pushBits = (val, len) => {
+    for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+  };
+  pushBits(0b0100, 4);
+  pushBits(bytes.length, 8);
+  bytes.forEach((b) => pushBits(b, 8));
+  const maxBits = spec.data * 8;
+  pushBits(0, Math.min(4, maxBits - bits.length));
+  while (bits.length % 8 !== 0) bits.push(0);
+  const dataCW = new Uint8Array(spec.data);
+  let ci = 0;
+  for (let i = 0; i < bits.length; i += 8) {
+    let b = 0;
+    for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+    dataCW[ci++] = b;
+  }
+  const pads = [0xec, 0x11];
+  for (let pi = 0; ci < spec.data; ci++, pi++) dataCW[ci] = pads[pi % 2];
+
+  let gen = new Uint8Array([1]);
+  for (let i = 0; i < spec.ec; i++) {
+    const nxt = new Uint8Array(gen.length + 1);
+    for (let j = 0; j < gen.length; j++) {
+      nxt[j] ^= gen[j];
+      nxt[j + 1] ^= gfMul(gen[j], EXP[i]);
+    }
+    gen = nxt;
+  }
+  const rem = new Uint8Array(spec.data + spec.ec);
+  rem.set(dataCW);
+  for (let i = 0; i < spec.data; i++) {
+    const coef = rem[i];
+    if (coef !== 0) {
+      for (let j = 0; j < gen.length; j++) rem[i + j] ^= gfMul(gen[j], coef);
+    }
+  }
+  const allCW = new Uint8Array(spec.data + spec.ec);
+  allCW.set(dataCW);
+  allCW.set(rem.slice(spec.data), spec.data);
+
+  const N = spec.n;
+  const makeBase = () => {
+    const mod = Array.from({ length: N }, () => new Uint8Array(N));
+    const isFn = Array.from({ length: N }, () => new Uint8Array(N));
+    const setFn = (r, c, v) => {
+      if (r >= 0 && r < N && c >= 0 && c < N) { mod[r][c] = v ? 1 : 0; isFn[r][c] = 1; }
+    };
+    const drawFinder = (r0, c0) => {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const r = r0 + dr, c = c0 + dc;
+          if (r < 0 || r >= N || c < 0 || c >= N) continue;
+          const dark = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+            (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setFn(r, c, dark ? 1 : 0);
+        }
+      }
+    };
+    drawFinder(0, 0);
+    drawFinder(0, N - 7);
+    drawFinder(N - 7, 0);
+    for (let i = 8; i < N - 8; i++) {
+      setFn(6, i, i % 2 === 0 ? 1 : 0);
+      setFn(i, 6, i % 2 === 0 ? 1 : 0);
+    }
+    if (spec.v >= 2) {
+      const ac = N - 7;
+      for (let dr = -2; dr <= 2; dr++) {
+        for (let dc = -2; dc <= 2; dc++) {
+          setFn(ac + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0);
+        }
+      }
+    }
+    setFn(4 * spec.v + 9, 8, 1);
+    for (let i = 0; i <= 8; i++) {
+      if (!isFn[8][i]) setFn(8, i, 0);
+      if (!isFn[i][8]) setFn(i, 8, 0);
+    }
+    for (let i = N - 8; i < N; i++) {
+      if (!isFn[8][i]) setFn(8, i, 0);
+      if (i >= N - 7 && !isFn[i][8]) setFn(i, 8, 0);
+    }
+    return { mod, isFn };
+  };
+
+  const maskFn = [
+    (r, c) => (r + c) % 2 === 0,
+    (r, c) => r % 2 === 0,
+    (r, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+    (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+  ];
+
+  const writeFormat = (mod, m) => {
+    const d = (1 << 3) | m;
+    let r = d << 10;
+    for (let i = 14; i >= 10; i--) if ((r >> i) & 1) r ^= (0x537 << (i - 10));
+    const fmt = ((d << 10) | r) ^ 0x5412;
+    const b = (k) => (fmt >> k) & 1;
+    const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    const c2 = [[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];
+    for (let i = 0; i < 15; i++) {
+      const bit = b(14 - i);
+      mod[c1[i][0]][c1[i][1]] = bit;
+      mod[c2[i][0]][c2[i][1]] = bit;
+    }
+  };
+
+  const scoreBoard = (mod) => {
+    let pen = 0, dark = 0;
+    for (let r = 0; r < N; r++) {
+      let runR = 1, runC = 1;
+      for (let c = 0; c < N; c++) {
+        if (mod[r][c]) dark++;
+        if (c > 0) {
+          if (mod[r][c] === mod[r][c - 1]) { runR++; if (runR === 5) pen += 3; else if (runR > 5) pen += 1; }
+          else runR = 1;
+          if (mod[c][r] === mod[c - 1][r]) { runC++; if (runC === 5) pen += 3; else if (runC > 5) pen += 1; }
+          else runC = 1;
+        }
+        if (r < N - 1 && c < N - 1) {
+          const s = mod[r][c] + mod[r][c + 1] + mod[r + 1][c] + mod[r + 1][c + 1];
+          if (s === 0 || s === 4) pen += 3;
+        }
+      }
+    }
+    const pct = Math.abs((dark * 100) / (N * N) - 50);
+    pen += Math.floor(pct / 5) * 10;
+    return pen;
+  };
+
+  let bestMod = null, bestPen = Infinity;
+  for (let m = 0; m < 8; m++) {
+    const { mod, isFn } = makeBase();
+    let bitIdx = 0;
+    let up = true;
+    for (let col = N - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let step = 0; step < N; step++) {
+        const row = up ? (N - 1 - step) : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (!isFn[row][c]) {
+            let bit = 0;
+            if (bitIdx < allCW.length * 8) {
+              bit = (allCW[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+            }
+            bitIdx++;
+            mod[row][c] = bit ^ (maskFn[m](row, c) ? 1 : 0);
+          }
+        }
+      }
+      up = !up;
+    }
+    writeFormat(mod, m);
+    const p = scoreBoard(mod);
+    if (p < bestPen) { bestPen = p; bestMod = mod; }
+  }
+
+  const q = 4;
+  const vb = N + q * 2;
+  let d = "";
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (bestMod[r][c]) d += `M${c + q},${r + q}h1v1h-1z`;
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}" shape-rendering="crispEdges"><rect width="${vb}" height="${vb}" fill="#FFFFFF"/><path fill="#000000" d="${d}"/></svg>`;
+}
+
+function calcHimawariPin(lat, lon, offX = 0, offY = 0) {
+  if (lat < 20 || lat > 50 || lon < 120 || lon > 150) return null;
+  return [
+    Math.max(1, Math.min(99, ((lon - 120) / 30) * 100 + Number(offX || 0))),
+    Math.max(1, Math.min(99, ((50 - lat) / 30) * 100 + Number(offY || 0)))
+  ];
+}
+function calcNearMapPin(lat, lon, offX = 0, offY = 0) {
+  if (lat < 15 || lat > 55 || lon < 110 || lon > 160) return null;
+  return [
+    Math.max(1, Math.min(99, ((lon - 118) / 34) * 100 + Number(offX || 0))),
+    Math.max(1, Math.min(99, 8 + ((49 - lat) / 31) * 84 + Number(offY || 0)))
+  ];
+}
+function computeRadarGrid(lat, lon, radiusKm = 100, zoom = 8) {
+  const n = Math.pow(2, zoom);
+  const latRad = (lat * Math.PI) / 180;
+  const cx = ((lon + 180) / 360) * n;
+  const cy = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+  const kmPerTile = (40075.016686 * Math.cos(latRad)) / n;
+  const spanTiles = (radiusKm * 2) / kmPerTile;
+  const x0 = cx - spanTiles / 2;
+  const y0 = cy - spanTiles / 2;
+  const tilePct = 100 / spanTiles;
+  const tiles = [];
+  for (let ty = Math.floor(y0); ty <= Math.floor(y0 + spanTiles); ty++) {
+    for (let tx = Math.floor(x0); tx <= Math.floor(x0 + spanTiles); tx++) {
+      tiles.push({ z: zoom, x: tx, y: ty, left: (tx - x0) * tilePct, top: (ty - y0) * tilePct, size: tilePct });
+    }
+  }
+  return { zoom, tiles };
+}
+function buildRainTileUrl(rainInfo, t) {
+  if (!rainInfo) return "";
+  return `https://www.jma.go.jp/bosai/jmatile/data/${rainInfo.kind}/${rainInfo.base}/none/${rainInfo.valid}/surf/${rainInfo.elem}/${t.z}/${t.x}/${t.y}.png`;
+}
+function buildSnowTileUrl(snowInfo, t) {
+  if (!snowInfo) return "";
+  return `https://www.jma.go.jp/bosai/jmatile/data/snow/${snowInfo.base}/none/${snowInfo.valid}/surf/${snowInfo.elem}/${t.z}/${t.x}/${t.y}.png`;
+}
+function extractYoutubeEmbed(raw) {
+  const m = String(raw || "").match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? `https://www.youtube.com/embed/${m[1]}?autoplay=0&mute=1` : "";
+}
+function resolveCamMode(cam) {
+  const url = String(cam.embed_url || "").trim();
+  const t = String(cam.type || "自動判定（推奨）");
+  if (!url || t === "外部リンクのみ") return ["link", url];
+  const yt = extractYoutubeEmbed(url);
+  if (t === "YouTubeライブ") return ["youtube", yt || url];
+  if (t === "静止画URL（自動更新）") return ["image", url];
+  if (t === "iframe埋め込み") return ["iframe", url];
+  if (yt) return ["youtube", yt];
+  if (/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(url)) return ["image", url];
+  return ["iframe", url];
+}
+
+function buildHourlySvg(hourly, isSnow, siteNow, targetDateStr = null) {
+  const tx = L();
+  const wdArr = WEEKDAYS[currentLang] || WEEKDAYS.ja;
+  const times = hourly.time || [];
+  const nowHour = new Date(siteNow.getFullYear(), siteNow.getMonth(), siteNow.getDate(), siteNow.getHours(), 0, 0);
+  const startMs = nowHour.getTime() - 3 * 3600 * 1000;
+  const endMs = nowHour.getTime() + 27 * 3600 * 1000;
+
+  const pts = [];
+  for (let i = 0; i < times.length; i++) {
+    const tStr = String(times[i] || "");
+    const dt = parseLocalIso(tStr);
+    if (!dt) continue;
+    const inRange = targetDateStr
+      ? tStr.slice(0, 10) === targetDateStr
+      : (dt.getTime() >= startMs && dt.getTime() <= endMs);
+    if (inRange) {
+      pts.push({
+        dt,
+        isNow: !targetDateStr && dt.getTime() === nowHour.getTime(),
+        temp: Number(hourly.temperature_2m?.[i] ?? 0),
+        bar: Number((isSnow ? hourly.snowfall?.[i] : hourly.precipitation?.[i]) ?? 0),
+        prob: Math.round(Number(hourly.precipitation_probability?.[i] ?? 0)),
+        icon: getWmo(hourly.weather_code?.[i])[0]
+      });
+    }
+  }
+  if (!pts.length) {
+    return { html: `<div style='padding:18px;text-align:center;color:#94A3B8;font-size:0.82rem;'>${esc(tx.noHourly)}</div>`, initScrollX: 0 };
+  }
+
+  const stepW = 34;
+  const padL = 34, padR = 14, padT = 24, plotH = 115, padB = 56;
+  const totalW = padL + padR + stepW * (pts.length - 1) + 20;
+  const totalH = padT + plotH + padB;
+
+  const temps = pts.map((p) => p.temp);
+  const minT = Math.min(...temps) - 1.5;
+  const maxT = Math.max(...temps) + 2.5;
+  const spanT = Math.max(2, maxT - minT);
+  const maxBar = Math.max(...pts.map((p) => p.bar), isSnow ? 3 : 5) * 1.35;
+
+  const xOf = (i) => padL + i * stepW;
+  const yOf = (t) => padT + ((maxT - t) / spanT) * plotH;
+
+  let svg = `<svg width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" xmlns="http://www.w3.org/2000/svg">`;
+  const nowIdx = pts.findIndex((p) => p.isNow);
+  if (nowIdx > 0) {
+    svg += `<rect x="${padL - 10}" y="${padT}" width="${xOf(nowIdx) - (padL - 10)}" height="${plotH}" fill="rgba(2,6,23,0.5)" />`;
+  }
+  for (let g = 0; g <= 3; g++) {
+    const val = minT + (spanT * g) / 3;
+    const gy = yOf(val);
+    svg += `<line x1="${padL - 4}" y1="${gy}" x2="${totalW - padR}" y2="${gy}" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>`;
+    svg += `<text x="${padL - 7}" y="${gy + 3}" text-anchor="end" fill="#94A3B8" font-size="9">${Math.round(val)}°</text>`;
+  }
+  if (isSnow && minT < 0 && maxT > 0) {
+    const y0 = yOf(0);
+    svg += `<line x1="${padL - 4}" y1="${y0}" x2="${totalW - padR}" y2="${y0}" stroke="rgba(147,197,253,0.45)" stroke-dasharray="3,3" stroke-width="1"/>`;
+  }
+  const barColor = isSnow ? "#38BDF8" : "#34D399";
+  pts.forEach((p, i) => {
+    if (p.bar > 0) {
+      const bh = Math.max(2, (p.bar / maxBar) * (plotH * 0.78));
+      svg += `<rect x="${xOf(i) - 8}" y="${padT + plotH - bh}" width="16" height="${bh}" rx="2" fill="${barColor}" opacity="0.55"/>`;
+    }
+  });
+  if (!targetDateStr) {
+    pts.forEach((p, i) => {
+      if (i > 0 && p.dt.getHours() === 0) {
+        const mx = xOf(i) - stepW / 2;
+        const lbl = `${p.dt.getMonth() + 1}/${p.dt.getDate()}(${wdArr[p.dt.getDay()]})▶`;
+        svg += `<line x1="${mx}" y1="${padT}" x2="${mx}" y2="${padT + plotH}" stroke="rgba(253,230,138,0.5)" stroke-dasharray="4,3" stroke-width="1.2"/>`;
+        svg += `<text x="${mx + 3}" y="${padT - 6}" fill="#FDE68A" font-size="9.5" font-weight="700">${lbl}</text>`;
+      }
+    });
+  }
+  if (nowIdx >= 0) {
+    const nx = xOf(nowIdx);
+    svg += `<line x1="${nx}" y1="${padT}" x2="${nx}" y2="${padT + plotH}" stroke="#38BDF8" stroke-dasharray="3,3" stroke-width="1.5"/>`;
+    svg += `<text x="${nx}" y="${padT - 6}" text-anchor="middle" fill="#38BDF8" font-size="9.5" font-weight="700">${esc(tx.nowMark)}</text>`;
+  }
+  const poly = pts.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.temp).toFixed(1)}`).join(" ");
+  svg += `<polyline fill="none" stroke="#FBBF24" stroke-width="2.3" points="${poly}"/>`;
+  pts.forEach((p, i) => {
+    const cx = xOf(i), cy = yOf(p.temp);
+    svg += `<circle cx="${cx}" cy="${cy}" r="3" fill="#FDE68A"/>`;
+    if (i % 2 === 0 || p.isNow) {
+      svg += `<text x="${cx}" y="${cy - 7}" text-anchor="middle" fill="#F8FAFC" font-size="9.5" font-weight="700">${Math.round(p.temp)}°</text>`;
+    }
+    const hColor = p.isNow ? "#38BDF8" : (!targetDateStr && p.dt.getHours() === 0 && i > 0 ? "#FDE68A" : "#E2E8F0");
+    const hStr = String(p.dt.getHours()).padStart(2, "0");
+    svg += `<text x="${cx}" y="${padT + plotH + 15}" text-anchor="middle" fill="${hColor}" font-size="10" font-weight="700">${hStr}</text>`;
+    svg += `<text x="${cx}" y="${padT + plotH + 31}" text-anchor="middle" font-size="12">${p.icon}</text>`;
+    svg += `<text x="${cx}" y="${padT + plotH + 45}" text-anchor="middle" fill="#38BDF8" font-size="9">${p.prob}%</text>`;
+  });
+  svg += `</svg>`;
+  const initScrollX = targetDateStr ? Math.max(0, xOf(5) - 20) : (nowIdx >= 0 ? Math.max(0, xOf(nowIdx) - 90) : 0);
+  return { html: svg, initScrollX };
+}
+
+let satTimer = null;
+let radarTimer = null;
+let wmapTimer = null;
+let wmapTitleTimer = null;
+let camTimer = null;
+let preloadTimers = [];
+let renderSeq = 0;
+
+function clearMediaTimers() {
+  if (satTimer) { clearTimeout(satTimer); satTimer = null; }
+  if (radarTimer) { clearTimeout(radarTimer); radarTimer = null; }
+  if (wmapTimer) { clearTimeout(wmapTimer); wmapTimer = null; }
+  if (wmapTitleTimer) { clearTimeout(wmapTitleTimer); wmapTitleTimer = null; }
+  preloadTimers.forEach((t) => clearTimeout(t));
+  preloadTimers = [];
+}
+
+// 自宅登録モーダル制御
+let _onHomeChanged = null;
+const homeModal = document.getElementById("homeModal");
+const homeInput = document.getElementById("homeDestInput");
+const homeClearBtn = document.getElementById("btnHomeClear");
+
+function openHomeModal(onChanged) {
+  const tx = L();
+  _onHomeChanged = onChanged;
+  document.getElementById("homeModalTitle").textContent = tx.homeTitle;
+  document.getElementById("homeModalDesc").innerHTML = tx.homeDesc;
+  homeInput.placeholder = tx.homePlaceholder;
+  document.getElementById("homeModalPrivacy").innerHTML = tx.homePrivacy;
+  document.getElementById("btnHomeCancel").textContent = tx.closeBtn;
+  document.getElementById("btnHomeSave").textContent = tx.homeSave;
+  homeClearBtn.textContent = tx.homeClear;
+
+  const cur = getSavedHomeDest();
+  homeInput.value = cur;
+  homeClearBtn.style.display = cur ? "block" : "none";
+  homeModal.classList.add("open");
+  setTimeout(() => homeInput.focus(), 80);
+}
+function closeHomeModal() { homeModal.classList.remove("open"); }
+
+document.getElementById("btnHomeCancel").onclick = closeHomeModal;
+homeModal.onclick = (e) => { if (e.target === homeModal) closeHomeModal(); };
+document.getElementById("btnHomeSave").onclick = () => {
+  const val = homeInput.value.trim();
+  if (!val) { homeInput.focus(); return; }
+  lsSet(HOME_DEST_KEY, val);
+  closeHomeModal();
+  if (_onHomeChanged) _onHomeChanged();
+  window.open(buildGoogleDirUrl(val), "_blank", "noopener,noreferrer");
+};
+homeClearBtn.onclick = () => {
+  lsDel(HOME_DEST_KEY);
+  closeHomeModal();
+  if (_onHomeChanged) _onHomeChanged();
+};
+
+// オフラインQRシェアモーダル制御
+const qrModal = document.getElementById("qrModal");
+function openQrModal(facName, areaSub, shareUrl) {
+  const tx = L();
+  document.getElementById("qrModalTitle").textContent = `🏔️ ${facName}`;
+  document.getElementById("qrModalSub").textContent = areaSub;
+  document.getElementById("qrModalNote").textContent = tx.qrNote;
+  document.getElementById("btnQrClose").textContent = tx.closeBtn;
+
+  const svgHtml = buildOfflineQrSvg(shareUrl);
+  const wrap = document.getElementById("qrSvgWrap");
+  if (svgHtml) {
+    wrap.innerHTML = svgHtml;
+  } else {
+    wrap.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?format=svg&ecc=L&qzone=4&size=240x240&data=${encodeURIComponent(shareUrl)}" alt="QR" />`;
+  }
+  qrModal.classList.add("open");
+}
+function closeQrModal() { qrModal.classList.remove("open"); }
+document.getElementById("btnQrClose").onclick = closeQrModal;
+qrModal.onclick = (e) => { if (e.target === qrModal) closeQrModal(); };
+
+function renderApp(bundle, isCachedView = false, cachedHm = "") {
+  clearMediaTimers();
+  if (camTimer) { clearInterval(camTimer); camTimer = null; }
+
+  currentBundle = bundle;
+  currentIsCached = isCachedView;
+  currentCachedHm = cachedHm;
+
+  const tx = L();
+  const isEn = currentLang === "en";
+  const wdArr = WEEKDAYS[currentLang] || WEEKDAYS.ja;
+  document.documentElement.lang = currentLang;
+
+  const { slug, site, omRes, jmaRes, warnRes, noteRes } = bundle;
+  const appEl = document.getElementById("app");
+
+  const facName = (isEn && site.name_en) ? site.name_en : (site.name || "Lodge");
+  const areaName = (isEn && site.area_name_en) ? site.area_name_en : (site.area_name || (isEn ? "Area" : "周辺"));
+  const shareUrl = `${location.origin}/p/${encodeURIComponent(slug)}/`;
+
+  document.title = `${facName} | ${tx.titleSuffix}`;
+  const siteNow = getSiteNow(omRes);
+  const latNum = Number(site.lat);
+  const lonNum = Number(site.lon);
+  const hasCoords = Number.isFinite(latNum) && Number.isFinite(lonNum) && (latNum !== 0 || lonNum !== 0);
+  const inJapan = isInJapan(latNum, lonNum);
+
+  const isSnow = isSnowSeasonFor(latNum, siteNow.getMonth() + 1);
+  const nowHm = cachedHm || `${String(siteNow.getHours()).padStart(2, "0")}:${String(siteNow.getMinutes()).padStart(2, "0")}`;
+  const todayStr = `${siteNow.getFullYear()}-${String(siteNow.getMonth() + 1).padStart(2, "0")}-${String(siteNow.getDate()).padStart(2, "0")}`;
+  const dTimes = omRes.daily.time || [];
+  let tIdx = dTimes.indexOf(todayStr);
+  if (tIdx < 0) tIdx = 0;
+
+  const nowHourPrefix = `${todayStr}T${String(siteNow.getHours()).padStart(2, "0")}:00`;
+  const hIdx = (omRes.hourly?.time || []).indexOf(nowHourPrefix);
+  const currentWmoCode = hIdx >= 0 ? omRes.hourly.weather_code?.[hIdx] : omRes.daily.weather_code?.[tIdx];
+  applyAtmosphereTheme(isSnow, currentWmoCode, omRes.daily.sunrise?.[tIdx], omRes.daily.sunset?.[tIdx], siteNow);
+
+  const validSeasons = isSnow ? ["通年", "冬（スノー）"] : ["通年", "夏（グリーン）"];
+  const cams = (site.cameras || []).filter((c) => !c.season || validSeasons.includes(c.season));
+  const holidays = inJapan ? (jmaRes?.holidays || {}) : {};
+
+  // 複数店舗フラグ
+  const mobOpts = site.mobile_options || {};
+  const showQrCard = mobOpts.show_qr_card !== false;
+  const enHideTel = mobOpts.en_hide_tel !== false;
+  const enShowEmail = mobOpts.en_show_email !== false;
+
+  const telHref = site.tel ? String(site.tel).replace(/[^0-9+]/g, "") : "";
+  const allowTel = Boolean(telHref && (!isEn || !enHideTel));
+  const cleanEmail = String(site.email || "").trim();
+  const allowEmail = Boolean(isEn && enShowEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail));
+  const hasHp = Boolean(site.homepage_url && /^https?:\/\//i.test(site.homepage_url));
+
+  // 1) 最速2タップ・メインナビバー
+  const buildNavHtml = () => {
+    const homeDest = getSavedHomeDest();
+    const toInnBtn = hasCoords
+      ? `<a class="q-btn q-btn-route" href="${esc(buildGoogleDirUrl(`${latNum},${lonNum}`))}" target="_blank" rel="noopener noreferrer">${esc(tx.toInn)}</a>`
+      : `<span class="q-btn" style="opacity:0.55;">${esc(tx.noCoords)}</span>`;
+    const homeBtnHtml = homeDest
+      ? `<div class="nav-split">
+           <a class="q-btn q-btn-home has-gear" href="${esc(buildGoogleDirUrl(homeDest))}" target="_blank" rel="noopener noreferrer" title="${esc(homeDest)}">${esc(tx.homeRoute)}</a>
+           <button type="button" class="q-btn-gear" id="btnHomeEdit" aria-label="${esc(tx.homeEditAria)}" title="${esc(tx.homeEditAria)}">⚙️</button>
+         </div>`
+      : `<button type="button" class="q-btn q-btn-home unset" id="btnHomeSetup">${esc(tx.homeSetup)}</button>`;
+    return { main: `${toInnBtn}${homeBtnHtml}` };
+  };
+
+  let subBarHtml = "";
+  if (inJapan) subBarHtml += `<a class="q-btn q-btn-sub" href="https://www.jartic.or.jp/" target="_blank" rel="noopener noreferrer">${esc(tx.roadInfo)}</a>`;
+  if (allowTel) subBarHtml += `<a class="q-btn q-btn-sub" href="tel:${esc(telHref)}">${esc(tx.callShort)}</a>`;
+  if (allowEmail) subBarHtml += `<a class="q-btn q-btn-sub" href="mailto:${esc(cleanEmail)}">${esc(tx.emailShort)}</a>`;
+  if (hasHp) subBarHtml += `<a class="q-btn q-btn-sub" href="${esc(site.homepage_url)}" target="_blank" rel="noopener noreferrer">${esc(tx.hpShort)}</a>`;
+
+  // 2) 気象庁 警報・注意報帯（日本国内＆発表中のみ表示）
+  let warnHtml = "";
+  if (inJapan && warnRes && warnRes.ok && warnRes.level !== "none" && Array.isArray(warnRes.items) && warnRes.items.length > 0) {
+    const cls = warnRes.level === "special" ? "warn-special" : (warnRes.level === "warning" ? "warn-warning" : "warn-advisory");
+    const ic = warnRes.level === "special" ? "🆘" : (warnRes.level === "warning" ? "🚨" : "⚠️");
+    const sep = isEn ? ", " : "・";
+    const names = warnRes.items.map((x) => {
+      const code2 = String(x.code || "").padStart(2, "0");
+      return esc(isEn ? (JMA_WARN_EN[code2] || x.name) : x.name);
+    }).join(sep);
+    const cityRaw = (isEn && site.city_name_en) ? site.city_name_en : (warnRes.city_name || site.jma_area?.city_name || areaName);
+    warnHtml = `<div class="warn-bar ${cls}"><span>${ic} <b>${esc(cityRaw)}</b>${isEn ? ": " : "："}${names}${esc(tx.warnActive)}</span>${warnRes.report_hm ? `<span style="font-size:0.7rem;opacity:0.85;white-space:nowrap;">${esc(warnRes.report_hm)}</span>` : ""}</div>`;
+  }
+
+  // 3) オーナーひと言カード
+  const activeNotes = (noteRes?.active_notes || []).filter((n) => Number(n.deleted || 0) !== 1 && String(n.expires_date || n.date || "").slice(0, 10) >= todayStr);
+  const noteTitle = isEn
+    ? ((site.note_title_en || "").trim() || tx.noteDefaultTitle)
+    : ((noteRes?.note_title || site.note_title || tx.noteDefaultTitle).trim());
+  const pickNoteBody = (n) => (isEn && String(n.body_en || "").trim()) ? String(n.body_en).trim() : String(n.body || "").trim();
+
+  let noteHtml = "";
+  if (activeNotes.length > 0) {
+    const topN = activeNotes[0];
+    const likedSet = getLikedSet();
+    const isLiked = likedSet.has(topN.id);
+    const tsLbl = topN.mode === "season" && String(topN.date || "").length >= 10
+      ? `${Number(topN.date.slice(5, 7))}/${Number(topN.date.slice(8, 10))}${tx.noteSeasonSuffix}`
+      : (String(topN.created_at || "").length >= 16 ? `${topN.created_at.slice(11, 16)} ${tx.noteUpd}` : tx.noteTodayUpd);
+    const olderNotes = activeNotes.slice(1, 5);
+    const olderHtml = olderNotes.length
+      ? `<button type="button" class="note-more-btn" id="btnNoteMore">${esc(tx.noteMoreOpen(olderNotes.length))}</button>
+         <div class="note-log-list" id="noteLogList" style="display:none;">
+           ${olderNotes.map((on) => {
+             const ots = String(on.created_at || "").slice(11, 16) || String(on.date || "").slice(5);
+             return `<div class="note-log-item"><span class="note-log-ts">${esc(ots)}</span>${esc(pickNoteBody(on))}</div>`;
+           }).join("")}
+         </div>`
+      : "";
+    noteHtml = `
+      <div class="note-card" id="ownerNoteCard">
+        <div class="note-top">
+          <span class="note-badge">💬 ${esc(noteTitle)}</span>
+          <span class="note-ts">🕒 ${esc(tsLbl)}</span>
+        </div>
+        <div class="note-main">
+          <div class="note-body">${esc(pickNoteBody(topN))}</div>
+          <button type="button" class="btn-like ${isLiked ? "liked" : ""}" id="btnNoteLike" data-nid="${esc(topN.id)}" ${isLiked ? "disabled" : ""}>
+            ${esc(isLiked ? tx.likeDone : tx.likeBtn)}
+          </button>
+        </div>
+        ${olderHtml}
+      </div>`;
+  }
+
+  // 4) 向こう2週間リスト
+  let daysHtml = "";
+  for (let i = tIdx; i < Math.min(dTimes.length, tIdx + 14); i++) {
+    const ds = dTimes[i];
+    const dt = parseLocalIso(ds) || new Date(ds + "T00:00:00");
+    const wd = dt.getDay();
+    const hName = holidays[ds] || "";
+    const dCls = (wd === 0 || hName) ? "day-sun" : (wd === 6 ? "day-sat" : "");
+    const [ic, wDesc] = getWmo(omRes.daily.weather_code[i]);
+    const mx = Math.round(Number(omRes.daily.temperature_2m_max[i]));
+    const mn = Math.round(Number(omRes.daily.temperature_2m_min[i]));
+    const met = isSnow
+      ? `❄️${Number(omRes.daily.snowfall_sum?.[i] ?? 0).toFixed(1)}cm`
+      : `☔${Number(omRes.daily.precipitation_sum?.[i] ?? 0).toFixed(1)}mm`;
+    const pr = Math.round(Number(omRes.daily.precipitation_probability_max?.[i] ?? 0));
+    const todayTag = i === tIdx ? `<span class="today-tag">${esc(tx.todayTag)}</span>` : "";
+    const holMark = (!isEn && hName) ? "祝" : "";
+    daysHtml += `
+      <div class="day-row ${i === tIdx ? "day-selected" : ""}" data-idx="${i}">
+        <div class="day-date ${dCls}">${dt.getMonth() + 1}/${dt.getDate()}(${wdArr[wd]}${holMark})${todayTag}</div>
+        <div class="day-icon">${ic}</div>
+        <div class="day-desc">${esc(wDesc)}</div>
+        <div class="day-temp"><span style="color:#FCA5A5">${mx}°</span>/<span style="color:#93C5FD">${mn}°</span></div>
+        <div class="day-metric">${met}</div>
+        <div class="day-prob">${pr}%</div>
+        <div class="day-arrow">›</div>
+      </div>`;
+  }
+
+  // 5) 下部CTA
+  let ctaHtml = "";
+  if (allowTel) ctaHtml += `<a class="cta-btn cta-tel" href="tel:${esc(telHref)}">${esc(tx.ctaTel(facName, site.tel))}</a>`;
+  if (allowEmail) ctaHtml += `<a class="cta-btn cta-mail" href="mailto:${esc(cleanEmail)}">${esc(tx.ctaMail(facName))}</a>`;
+  if (hasHp) ctaHtml += `<a class="cta-btn cta-hp" href="${esc(site.homepage_url)}" target="_blank" rel="noopener noreferrer">${esc(tx.ctaHp)}</a>`;
+
+  // 6) 下部オフラインQRシェアカード
+  const shareCardHtml = showQrCard ? `
+    <div class="share-card">
+      <div class="share-title">${esc(tx.shareTitle)}</div>
+      <div class="share-desc">${esc(tx.shareDesc)}</div>
+      <div class="share-btns">
+        <button type="button" class="share-btn share-btn-qr" id="btnShowQr">${esc(tx.shareBtnQr)}</button>
+        <button type="button" class="share-btn share-btn-link" id="btnShareLink">${esc(tx.shareBtnLink)}</button>
+      </div>
+    </div>` : "";
+
+  const areaSubText = `${areaName}${site.elevation ? ` | ${tx.elev} ${site.elevation}m` : ""}`;
+  const navBars = buildNavHtml();
+  const initJmaTab = hasCoords ? "radar" : "sat";
+
+  appEl.innerHTML = `
+    <div class="header">
+      <div class="header-top">
+        <div style="min-width:0;">
+          <div class="fac-name">🏔️ ${esc(facName)}</div>
+          <div class="fac-sub">
+            <span>${esc(areaSubText)}</span>
+            <span class="pill ${isSnow ? "pill-snow" : "pill-green"}">${isSnow ? "❄️ SNOW" : "🌿 GREEN"}</span>
+          </div>
+        </div>
+        <div class="hdr-actions">
+          <button class="btn-lang" id="btnLangToggle">${isEn ? "日本語" : "EN"}</button>
+          <button class="btn-refresh" id="btnReload">🔄 ${esc(nowHm)}</button>
+        </div>
+      </div>
+    </div>
+
+    ${isCachedView ? `<div class="offline-pill" id="offlinePill">${esc(tx.offlinePre(nowHm))}</div>` : ""}
+
+    <div class="nav-bar-main" id="navBarMain">${navBars.main}</div>
+    ${subBarHtml ? `<div class="nav-bar-sub">${subBarHtml}</div>` : ""}
+
+    ${warnHtml}
+    ${noteHtml}
+
+    <div id="forecastTop">
+      <div id="heroSlot"></div>
+      <div id="hourlySlot"></div>
+    </div>
+
+    ${cams.length ? `
+    <div class="card">
+      <div class="sec-title"><span>${esc(tx.camTitle)}</span></div>
+      ${cams.length > 1 ? `<div class="tabs" id="camTabs"></div>` : ""}
+      <div id="camBody"></div>
+    </div>` : ""}
+
+    ${inJapan ? `
+    <div class="card">
+      <div class="sec-title">
+        <span>${esc(tx.jmaTitle)}</span>
+        <span class="sec-hint" id="jmaTimeLbl"></span>
+      </div>
+      <div class="tabs" id="jmaTabs">
+        <button class="tab-btn ${initJmaTab === "radar" ? "active" : ""}" data-tab="radar">${esc(tx.tabRadar)}</button>
+        <button class="tab-btn ${initJmaTab === "sat" ? "active" : ""}" data-tab="sat">${esc(tx.tabSat)}</button>
+        <button class="tab-btn" data-tab="wmap">${esc(tx.tabWmap)}</button>
+      </div>
+      <div id="jmaBody"></div>
+    </div>` : ""}
+
+    <div class="card">
+      <div class="sec-title">
+        <span>${esc(tx.daysTitle)}</span>
+        <span class="sec-hint">${esc(tx.daysHint)}</span>
+      </div>
+      <div id="daysList">${daysHtml}</div>
+    </div>
+
+    ${ctaHtml ? `<div class="cta-group">${ctaHtml}</div>` : ""}
+    ${shareCardHtml}
+    <div class="footer-note">${inJapan ? tx.footerHtmlJp : tx.footerHtmlGlobal}</div>
+    <div class="biyori-credit"><a href="/about/">Powered by biyori</a></div>
+  `;
+
+  // 言語切替（再通信なし・即時再描画）
+  document.getElementById("btnLangToggle").onclick = () => {
+    currentLang = isEn ? "ja" : "en";
+    lsSet(LANG_STORAGE_KEY, currentLang);
+    if (currentBundle) renderApp(currentBundle, currentIsCached, currentCachedHm);
+  };
+
+  document.getElementById("btnReload").onclick = () => init(true);
+
+  const bindNavEvents = () => {
+    const setupBtn = document.getElementById("btnHomeSetup");
+    const editBtn = document.getElementById("btnHomeEdit");
+    const refreshNav = () => {
+      const nb = document.getElementById("navBarMain");
+      if (nb) { nb.innerHTML = buildNavHtml().main; bindNavEvents(); }
+    };
+    if (setupBtn) setupBtn.onclick = () => openHomeModal(refreshNav);
+    if (editBtn) editBtn.onclick = () => openHomeModal(refreshNav);
+  };
+  bindNavEvents();
+
+  // QRシェアカード操作
+  const btnShowQr = document.getElementById("btnShowQr");
+  if (btnShowQr) {
+    btnShowQr.onclick = () => openQrModal(facName, areaSubText, shareUrl);
+  }
+  const btnShareLink = document.getElementById("btnShareLink");
+  if (btnShareLink) {
+    btnShareLink.onclick = async () => {
+      const copyFallback = async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareUrl);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = shareUrl;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          const orig = btnShareLink.textContent;
+          btnShareLink.textContent = tx.shareCopied;
+          setTimeout(() => { btnShareLink.textContent = orig; }, 1800);
+        } catch (_) {}
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `${facName} | ${tx.titleSuffix}`, url: shareUrl });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      await copyFallback();
+    };
+  }
+
+  // オーナーひと言「見たよ」＆履歴展開
+  const likeBtn = document.getElementById("btnNoteLike");
+  if (likeBtn && !likeBtn.disabled) {
+    likeBtn.onclick = async () => {
+      const nid = likeBtn.dataset.nid;
+      likeBtn.disabled = true;
+      likeBtn.classList.add("liked");
+      likeBtn.textContent = tx.likeThanks;
+      markNoteLiked(nid);
+      try {
+        await fetch("/api/note", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: slug, action: "like", note_id: nid })
+        });
+      } catch (_) {}
+      setTimeout(() => { likeBtn.textContent = tx.likeDone; }, 1400);
+    };
+  }
+  const moreBtn = document.getElementById("btnNoteMore");
+  const logList = document.getElementById("noteLogList");
+  if (moreBtn && logList) {
+    const olderCount = activeNotes.slice(1, 5).length;
+    moreBtn.onclick = () => {
+      const open = logList.style.display === "none";
+      logList.style.display = open ? "flex" : "none";
+      moreBtn.textContent = open ? tx.noteMoreClose : tx.noteMoreOpen(olderCount);
+    };
+  }
+
+  // 日別切替（去年の今日／昨年同日連動）
+  const heroSlot = document.getElementById("heroSlot");
+  const hourlySlot = document.getElementById("hourlySlot");
+  const daysListEl = document.getElementById("daysList");
+
+  const renderSelectedDay = (dayIdx, scrollToTop = false) => {
+    activeDayIdx = dayIdx;
+    const ds = dTimes[dayIdx];
+    const dt = parseLocalIso(ds) || new Date(ds + "T00:00:00");
+    const wd = wdArr[dt.getDay()];
+    const hName = (!isEn && holidays[ds]) ? holidays[ds] : "";
+    const dateLabel = `${dt.getMonth() + 1}/${dt.getDate()}(${wd}${hName ? "・" + hName : ""})`;
+    const isTodaySel = dayIdx === tIdx;
+
+    const [tIcon, tText] = getWmo(omRes.daily.weather_code[dayIdx]);
+    const tMax = Number(omRes.daily.temperature_2m_max[dayIdx]).toFixed(1);
+    const tMin = Number(omRes.daily.temperature_2m_min[dayIdx]).toFixed(1);
+    const tProb = Math.round(Number(omRes.daily.precipitation_probability_max[dayIdx] ?? 0));
+    const tSnow = Number(omRes.daily.snowfall_sum?.[dayIdx] ?? 0).toFixed(1);
+    const tRain = Number(omRes.daily.precipitation_sum?.[dayIdx] ?? 0).toFixed(1);
+    const tWind = getWind(omRes.daily.wind_direction_10m_dominant?.[dayIdx], omRes.daily.wind_speed_10m_max?.[dayIdx]);
+    const sr = String(omRes.daily.sunrise?.[dayIdx] || "").slice(-5) || "--:--";
+    const ss = String(omRes.daily.sunset?.[dayIdx] || "").slice(-5) || "--:--";
+    const lyHtml = buildLastYearHtml(ds, isTodaySel, isSnow, bundle.lastYearMap);
+
+    heroSlot.innerHTML = `
+      <div class="card ${isSnow ? "hero-snow" : "hero-green"}">
+        <div class="hero-date-bar">
+          <span>${esc(isTodaySel ? tx.heroToday(dateLabel) : tx.heroDay(dateLabel))}</span>
+          ${isTodaySel ? "" : `<button class="btn-today" id="btnBackToday">${esc(tx.backToday)}</button>`}
+        </div>
+        <div class="hero-top">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span style="font-size:1.95rem;line-height:1;">${tIcon}</span>
+            <span style="font-size:1.12rem;font-weight:800;">${esc(tText)}</span>
+          </div>
+          <div style="font-size:1.22rem;font-weight:800;white-space:nowrap;">
+            <span style="color:#FCA5A5">${tMax}℃</span> <span style="color:#94A3B8">/</span> <span style="color:#93C5FD">${tMin}℃</span>
+          </div>
+        </div>
+        <div class="hero-grid">
+          <div>${isSnow ? `${esc(tx.snowLbl)}: <b>${tSnow} cm</b>` : `${esc(tx.rainLbl)}: <b>${tRain} mm</b>`}</div>
+          <div>${esc(tx.probLbl)}: <b>${tProb}%</b></div>
+          <div>${esc(tx.windLbl)}: <b>${tWind.arrow} ${esc(tWind.text)}</b></div>
+          <div>🌅 ${sr} / 🌄 ${ss}</div>
+        </div>
+        <div id="lastYearSlot">${lyHtml}</div>
+      </div>`;
+
+    const backBtn = document.getElementById("btnBackToday");
+    if (backBtn) backBtn.onclick = () => renderSelectedDay(tIdx, false);
+
+    const chart = buildHourlySvg(omRes.hourly || {}, isSnow, siteNow, isTodaySel ? null : ds);
+    const chartTitle = isTodaySel ? tx.hourlyToday : tx.hourlyDay(dateLabel);
+    hourlySlot.innerHTML = `
+      <div class="card">
+        <div class="sec-title">
+          <span>${esc(chartTitle)}</span>
+          <span class="sec-hint">${esc(tx.swipeHint)}</span>
+        </div>
+        <div class="chart-scroll" id="chartScroll">${chart.html}</div>
+      </div>`;
+    const cs = document.getElementById("chartScroll");
+    if (cs) cs.scrollLeft = chart.initScrollX;
+
+    daysListEl.querySelectorAll(".day-row").forEach((el) => {
+      el.classList.toggle("day-selected", Number(el.dataset.idx) === dayIdx);
+    });
+    if (scrollToTop) {
+      document.getElementById("forecastTop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  daysListEl.querySelectorAll(".day-row").forEach((rowEl) => {
+    rowEl.onclick = () => renderSelectedDay(Number(rowEl.dataset.idx), true);
+  });
+  renderSelectedDay(tIdx, false);
+
+  // 去年の今日データ未取得時のみ裏で非同期取得して静かに差し込む（本体表示を待たせない）
+  if (!bundle.lastYearMap || Object.keys(bundle.lastYearMap).length === 0) {
+    const seqSnap = renderSeq;
+    fetchLastYearMap(slug, site, dTimes, tIdx).then((lyMap) => {
+      if (seqSnap !== renderSeq || !lyMap || Object.keys(lyMap).length === 0) return;
+      bundle.lastYearMap = lyMap;
+      const lySlot = document.getElementById("lastYearSlot");
+      if (lySlot) {
+        const curDs = dTimes[activeDayIdx] || dTimes[tIdx];
+        lySlot.innerHTML = buildLastYearHtml(curDs, activeDayIdx === tIdx, isSnow, lyMap);
+      }
+    });
+  }
+
+  // ライブカメラ描画
+  if (cams.length) {
+    const camBody = document.getElementById("camBody");
+    const camLabel = (c) => (isEn && c.name_en) ? c.name_en : c.name;
+    const camMemo = (c) => (isEn && c.memo_en) ? c.memo_en : (c.memo || camLabel(c));
+    const renderCam = (idx) => {
+      if (camTimer) { clearInterval(camTimer); camTimer = null; }
+      const c = cams[idx];
+      const [mode, url] = resolveCamMode(c);
+      const srcUrl = c.source_url || url;
+      let inner = "";
+      if (mode === "image") {
+        const sep = url.includes("?") ? "&" : "?";
+        inner = `
+          <div class="media-box">
+            <img id="camImg" src="${esc(url + sep + "_ts=" + Date.now())}" referrerpolicy="no-referrer" alt="${esc(camLabel(c))}"/>
+            <div class="media-fallback" id="camErr">${tx.camErr}</div>
+          </div>`;
+      } else if (mode === "youtube") {
+        inner = `<div class="media-box" style="aspect-ratio:16/9;"><iframe src="${esc(url)}" style="width:100%;height:100%;border:0;" allowfullscreen></iframe></div>`;
+      } else if (mode === "iframe") {
+        const sep = url.includes("?") ? "&" : "?";
+        inner = `<div class="media-box" style="background:#FFF;height:410px;"><iframe src="${esc(url + sep + "_r=" + Date.now())}" style="width:100%;height:100%;border:0;" scrolling="no"></iframe></div>`;
+      } else {
+        inner = `<div style="padding:16px;text-align:center;color:#94A3B8;font-size:0.82rem;">${esc(tx.camLinkHint)}</div>`;
+      }
+      camBody.innerHTML = `${inner}<div class="cam-meta"><span>${esc(camMemo(c))}</span>${srcUrl ? `<a href="${esc(srcUrl)}" target="_blank" rel="noopener noreferrer">${esc(tx.camOfficial)}</a>` : ""}</div>`;
+
+      if (mode === "image") {
+        const imgEl = document.getElementById("camImg");
+        const errEl = document.getElementById("camErr");
+        if (imgEl && errEl) {
+          imgEl.onerror = () => { imgEl.style.display = "none"; errEl.style.display = "block"; };
+          imgEl.onload = () => { imgEl.style.display = "block"; errEl.style.display = "none"; };
+        }
+        if (Number(c.refresh_sec) > 0) {
+          camTimer = setInterval(() => {
+            const el = document.getElementById("camImg");
+            if (el) el.src = url + (url.includes("?") ? "&" : "?") + "_ts=" + Date.now();
+          }, Number(c.refresh_sec) * 1000);
+        }
+      }
+    };
+
+    const camTabs = document.getElementById("camTabs");
+    if (camTabs) {
+      cams.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (i === 0 ? " active" : "");
+        b.textContent = camLabel(c);
+        b.onclick = () => {
+          camTabs.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          renderCam(i);
+        };
+        camTabs.appendChild(b);
+      });
+    }
+    renderCam(0);
+  }
+
+  // 日本国内のみ：レーダー・ひまわり・天気図を描画
+  if (!inJapan) return;
+
+  const jmaBody = document.getElementById("jmaBody");
+  const jmaTimeLbl = document.getElementById("jmaTimeLbl");
+  const pinOff = site.pin_offsets || {};
+  const satPin = calcHimawariPin(latNum, lonNum, pinOff.sat_x, pinOff.sat_y);
+  const nearPin = calcNearMapPin(latNum, lonNum, pinOff.near_x, pinOff.near_y);
+  const pinHtml = (p) => p ? `<div class="pin-dot" style="left:${p[0].toFixed(2)}%;top:${p[1].toFixed(2)}%;"></div>` : "";
+
+  let activeJmaTab = initJmaTab;
+  const rKey = `${latNum},${lonNum}`;
+
+  const renderRadar = async () => {
+    if (!hasCoords) {
+      jmaTimeLbl.textContent = "";
+      jmaBody.innerHTML = `<div style="padding:18px;text-align:center;color:#94A3B8;font-size:0.82rem;">${esc(tx.radarNoCoords)}</div>`;
+      return;
+    }
+    if (!radarCache || radarCacheKey !== rKey) {
+      jmaTimeLbl.textContent = tx.loadingShort;
+      jmaBody.innerHTML = `<div style="padding:26px;text-align:center;color:#94A3B8;font-size:0.82rem;">${esc(tx.radarLoading)}</div>`;
+      radarCache = await fetch(
+        `/api/radar?lat=${encodeURIComponent(latNum)}&lon=${encodeURIComponent(lonNum)}&v=${Math.floor(Date.now() / 60000)}`
+      ).then((r) => r.json()).catch(() => null);
+      radarCacheKey = rKey;
+    }
+    if (activeJmaTab !== "radar") return;
+
+    const frames = radarCache?.frames || [];
+    if (!frames.length) {
+      jmaTimeLbl.textContent = "";
+      jmaBody.innerHTML = `<div style="padding:18px;text-align:center;color:#94A3B8;font-size:0.82rem;">${esc(tx.radarErr)}</div>`;
+      return;
+    }
+
+    const HOLD_MS = 400, NOW_HOLD_MS = 1000, END_HOLD_MS = 2200, FADE_SEC = 1.6, LOOP_FADE_SEC = 0.65;
+    const EASE_IN = "cubic-bezier(0.0, 0.0, 0.35, 1.0)";
+    const EASE_OUT = "cubic-bezier(0.65, 0.0, 1.0, 1.0)";
+
+    const hasSnowData = Boolean(radarCache.hasSnow);
+    const grid = computeRadarGrid(latNum, lonNum, 100, 8);
+    const rainZooms = Array.from(new Set(frames.map((f) => Number(f.rain?.z || 8))));
+    if (!rainZooms.length) rainZooms.push(8);
+    const rainGrids = {};
+    rainZooms.forEach((z) => { rainGrids[z] = computeRadarGrid(latNum, lonNum, 100, z); });
+
+    let layerMode = (isSnow && hasSnowData) ? "both" : "rain";
+    let curIdx = Math.min(frames.length - 1, Math.max(0, Number(radarCache.nowIdx || 0)));
+    let playing = true, activeBuf = 0, transSeq = 0, subTimers = [];
+    const clearSubTimers = () => { subTimers.forEach((id) => clearTimeout(id)); subTimers = []; };
+
+    const tileStyle = (t) => `left:${t.left.toFixed(3)}%;top:${t.top.toFixed(3)}%;width:calc(${t.size.toFixed(3)}% + 0.6px);height:calc(${t.size.toFixed(3)}% + 0.6px);`;
+    const baseImgs = grid.tiles.map((t) =>
+      `<img referrerpolicy="no-referrer" src="https://cyberjapandata.gsi.go.jp/xyz/pale/${t.z}/${t.x}/${t.y}.png" style="${tileStyle(t)}" alt=""/>`
+    ).join("");
+    const buildRainBufHtml = (bIdx) => {
+      const subs = rainZooms.map((z) => {
+        const imgs = rainGrids[z].tiles.map((t, i) =>
+          `<img referrerpolicy="no-referrer" data-rt="${i}" style="${tileStyle(t)}visibility:hidden;" alt=""/>`
+        ).join("");
+        return `<div class="radar-layer" data-rz-wrap="${z}" style="display:none;">${imgs}</div>`;
+      }).join("");
+      return `<div class="radar-layer" data-rbuf="${bIdx}" style="opacity:${bIdx === 0 ? 1 : 0};z-index:${bIdx === 0 ? 2 : 1};will-change:opacity;transform:translateZ(0);">${subs}</div>`;
+    };
+    const buildSnowBufHtml = (bIdx) => {
+      const snowImgs = grid.tiles.map((t, i) =>
+        `<img referrerpolicy="no-referrer" data-st="${i}" style="${tileStyle(t)}visibility:hidden;" alt=""/>`
+      ).join("");
+      return `<div class="radar-layer" data-sbuf="${bIdx}" style="opacity:${bIdx === 0 ? 1 : 0};z-index:${bIdx === 0 ? 2 : 1};will-change:opacity;transform:translateZ(0);">${snowImgs}</div>`;
+    };
+    const snowLabel = radarCache.snowElem === "snowd" ? tx.snowDepth : tx.snow3h;
+
+    jmaBody.innerHTML = `
+      <div class="radar-stage" id="radarStage">
+        <div class="radar-layer radar-base" style="z-index:1;">${baseImgs}</div>
+        <div class="radar-layer radar-rain" id="radarRainLayer" style="z-index:2;">${buildRainBufHtml(0)}${buildRainBufHtml(1)}</div>
+        <div class="radar-layer radar-snow ${layerMode === "both" ? "blend-mode" : ""}" id="radarSnowLayer" style="z-index:3;">${buildSnowBufHtml(0)}${buildSnowBufHtml(1)}</div>
+        <div class="radar-ring radar-ring-50" style="z-index:4;"></div>
+        <div class="radar-ring radar-ring-100" style="z-index:4;"></div>
+        <div class="radar-ring-lbl" style="top:25.6%;z-index:4;">50km</div>
+        <div class="radar-ring-lbl" style="top:1.2%;z-index:4;">100km</div>
+        <div class="pin-dot" style="left:50%;top:50%;z-index:5;"></div>
+        <div class="radar-badge-top" id="radarBadge" style="z-index:6;"></div>
+      </div>
+      <div class="radar-ctrl">
+        <button class="radar-play-btn" id="radarPlayBtn">${esc(tx.btnPause)}</button>
+        <input class="radar-slider" id="radarSlider" type="range" min="0" max="${frames.length - 1}" value="${curIdx}" />
+      </div>
+      <div class="radar-modes">
+        <div class="mode-pills" id="radarModePills">
+          ${hasSnowData ? `<button class="mode-pill ${layerMode === "both" ? "active" : ""}" data-m="both">${esc(tx.modeBoth)}</button>` : ""}
+          <button class="mode-pill ${layerMode === "rain" ? "active" : ""}" data-m="rain">${esc(tx.modeRain)}</button>
+          ${hasSnowData ? `<button class="mode-pill ${layerMode === "snow" ? "active" : ""}" data-m="snow">❄️ ${esc(snowLabel)}</button>` : ""}
+        </div>
+        <span class="sec-hint">${esc(tx.radarRange)}</span>
+      </div>
+      <div class="radar-legend">
+        <span class="leg-item"><span class="leg-bar leg-rain"></span>${esc(tx.legRain)}</span>
+        ${hasSnowData ? `<span class="leg-item"><span class="leg-bar leg-snow"></span>${esc(tx.legSnow(snowLabel))}</span>` : ""}
+      </div>
+      <div class="radar-credit">
+        <span>${esc(tx.radarNote)}</span>
+        <span>${esc(tx.radarSrc)}</span>
+      </div>`;
+
+    const stageEl = document.getElementById("radarStage");
+    const rainLayerEl = document.getElementById("radarRainLayer");
+    const snowLayerEl = document.getElementById("radarSnowLayer");
+    const bufs = [0, 1].map((bIdx) => {
+      const rRoot = rainLayerEl.querySelector(`[data-rbuf="${bIdx}"]`);
+      const sRoot = snowLayerEl.querySelector(`[data-sbuf="${bIdx}"]`);
+      const rainWraps = {}, rainNodesByZoom = {};
+      rainZooms.forEach((z) => {
+        const w = rRoot.querySelector(`[data-rz-wrap="${z}"]`);
+        rainWraps[z] = w;
+        rainNodesByZoom[z] = Array.from(w.querySelectorAll("img"));
+      });
+      return { rRoot, sRoot, rainWraps, rainNodesByZoom, snowNodes: Array.from(sRoot.querySelectorAll("img")) };
+    });
+    const badgeEl = document.getElementById("radarBadge");
+    const sliderEl = document.getElementById("radarSlider");
+    const playBtn = document.getElementById("radarPlayBtn");
+
+    const finishDecode = (imgEl, url, ok, onDone) => {
+      const doneReveal = () => {
+        if (imgEl.dataset.curUrl === url) imgEl.style.visibility = ok ? "visible" : "hidden";
+        if (onDone) onDone();
+      };
+      if (ok && typeof imgEl.decode === "function") imgEl.decode().then(doneReveal, doneReveal);
+      else doneReveal();
+    };
+    const bindTileLoader = (imgEl, url, onDone) => {
+      if (!url) {
+        imgEl.onload = null; imgEl.onerror = null; imgEl.style.visibility = "hidden";
+        imgEl.removeAttribute("src"); delete imgEl.dataset.curUrl;
+        if (onDone) onDone(); return;
+      }
+      if (imgEl.dataset.curUrl === url && imgEl.complete) {
+        finishDecode(imgEl, url, imgEl.naturalWidth > 0, onDone); return;
+      }
+      imgEl.dataset.curUrl = url;
+      imgEl.style.visibility = "hidden";
+      let settled = false;
+      const finish = (ok) => { if (settled) return; settled = true; finishDecode(imgEl, url, ok, onDone); };
+      imgEl.onload = () => finish(true);
+      imgEl.onerror = () => finish(false);
+      imgEl.src = url;
+      if (imgEl.complete && imgEl.naturalWidth > 0) finish(true);
+    };
+    const applyLayerVisibility = () => {
+      rainLayerEl.style.display = (layerMode === "both" || layerMode === "rain") ? "block" : "none";
+      snowLayerEl.style.display = (hasSnowData && (layerMode === "both" || layerMode === "snow")) ? "block" : "none";
+      snowLayerEl.classList.toggle("blend-mode", layerMode === "both");
+    };
+    const setHeader = (idx) => {
+      const f = frames[idx];
+      if (!f) return;
+      sliderEl.value = String(idx);
+      jmaTimeLbl.textContent = f.jst;
+      const tagCls = f.isNow ? "r-tag-now" : (f.isPast ? "r-tag-past" : "r-tag-fcst");
+      const tagTxt = f.isNow ? tx.tagNow : (f.isPast ? tx.tagPast : tx.tagFcst);
+      badgeEl.innerHTML = `<span class="r-tag ${tagCls}">${esc(tagTxt)}</span><span>${esc(f.jst)}</span>`;
+    };
+    const populateBuffer = (buf, f, onReady) => {
+      const rz = Number(f.rain?.z || 8);
+      rainZooms.forEach((z) => { buf.rainWraps[z].style.display = (z === rz) ? "block" : "none"; });
+      const rGrid = rainGrids[rz], rNodes = buf.rainNodesByZoom[rz];
+      const showRainNow = (layerMode === "both" || layerMode === "rain");
+      const showSnowNow = (hasSnowData && (layerMode === "both" || layerMode === "snow"));
+      let pending = (rGrid ? rGrid.tiles.length : 0) + grid.tiles.length;
+      let fired = false;
+      const fire = () => { if (fired) return; fired = true; if (onReady) onReady(); };
+      const doneOne = () => { pending--; if (pending <= 0) fire(); };
+      if (rGrid && rNodes) {
+        rGrid.tiles.forEach((t, ti) => bindTileLoader(rNodes[ti], showRainNow ? buildRainTileUrl(f.rain, t) : "", doneOne));
+      }
+      grid.tiles.forEach((t, ti) => bindTileLoader(buf.snowNodes[ti], showSnowNow ? buildSnowTileUrl(f.snow, t) : "", doneOne));
+      if (pending <= 0) fire();
+      else subTimers.push(setTimeout(fire, 700));
+    };
+    const getHoldMs = (idx) => idx === frames.length - 1 ? END_HOLD_MS : (frames[idx]?.isNow ? NOW_HOLD_MS : HOLD_MS);
+    const applyBufStyle = (el, tr, op, z) => { if (!el) return; el.style.transition = tr; el.style.zIndex = z; el.style.opacity = op; };
+
+    const transitionTo = (nextIdx, instant, forceSame = false, onScheduled = null) => {
+      const target = ((nextIdx % frames.length) + frames.length) % frames.length;
+      if (target === curIdx && !forceSame) { if (onScheduled) onScheduled(0); return; }
+      const prevIdx = curIdx; curIdx = target;
+      const mySeq = ++transSeq;
+      clearSubTimers();
+      if (forceSame) { populateBuffer(bufs[activeBuf], frames[target], null); setHeader(target); if (onScheduled) onScheduled(0); return; }
+
+      const fromBuf = bufs[activeBuf], toIdx = 1 - activeBuf, toBuf = bufs[toIdx];
+      const durSec = instant ? 0.25 : (prevIdx === frames.length - 1 && target === 0 ? LOOP_FADE_SEC : FADE_SEC);
+      const durMs = Math.round(durSec * 1000);
+      applyBufStyle(toBuf.rRoot, "none", "0", "2");
+      applyBufStyle(toBuf.sRoot, "none", "0", "2");
+      fromBuf.rRoot.style.zIndex = "1";
+      fromBuf.sRoot.style.zIndex = "1";
+      populateBuffer(toBuf, frames[target], () => {
+        if (mySeq !== transSeq || activeJmaTab !== "radar" || !stageEl.isConnected) return;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (mySeq !== transSeq || activeJmaTab !== "radar" || !stageEl.isConnected) return;
+          const inTr = `opacity ${durSec.toFixed(2)}s ${EASE_IN}`, outTr = `opacity ${durSec.toFixed(2)}s ${EASE_OUT}`;
+          applyBufStyle(fromBuf.rRoot, outTr, "0", "1");
+          applyBufStyle(fromBuf.sRoot, outTr, "0", "1");
+          applyBufStyle(toBuf.rRoot, inTr, "1", "2");
+          applyBufStyle(toBuf.sRoot, inTr, "1", "2");
+          activeBuf = toIdx;
+          if (instant) setHeader(target);
+          else subTimers.push(setTimeout(() => { if (mySeq === transSeq && activeJmaTab === "radar" && stageEl.isConnected) setHeader(target); }, Math.round(durMs * 0.35)));
+          if (onScheduled) onScheduled(durMs);
+        }));
+      });
+    };
+    const scheduleNext = (waitMs) => {
+      if (radarTimer) { clearTimeout(radarTimer); radarTimer = null; }
+      if (!playing || frames.length <= 1 || activeJmaTab !== "radar" || !stageEl.isConnected) return;
+      radarTimer = setTimeout(() => {
+        if (!playing || activeJmaTab !== "radar" || !stageEl.isConnected) return;
+        transitionTo(curIdx + 1, false, false, (fadeMs) => scheduleNext(fadeMs + getHoldMs(curIdx)));
+      }, waitMs);
+    };
+
+    const orderedPreload = [];
+    for (let step = 1; step < frames.length; step++) orderedPreload.push((curIdx + step) % frames.length);
+    orderedPreload.forEach((fi, order) => {
+      preloadTimers.push(setTimeout(() => {
+        if (activeJmaTab !== "radar" || !stageEl.isConnected) return;
+        const f = frames[fi];
+        if (f?.rain) {
+          const rz = Number(f.rain.z || 8);
+          (rainGrids[rz]?.tiles || []).forEach((t) => { const im = new Image(); im.referrerPolicy = "no-referrer"; im.src = buildRainTileUrl(f.rain, t); });
+        }
+        if (hasSnowData && f?.snow) {
+          grid.tiles.forEach((t) => { const im2 = new Image(); im2.referrerPolicy = "no-referrer"; im2.src = buildSnowTileUrl(f.snow, t); });
+        }
+      }, 350 + order * 320));
+    });
+
+    playBtn.onclick = () => {
+      playing = !playing;
+      playBtn.textContent = playing ? tx.btnPause : tx.btnPlay;
+      playBtn.classList.toggle("paused", !playing);
+      if (playing) scheduleNext(350);
+      else if (radarTimer) { clearTimeout(radarTimer); radarTimer = null; }
+    };
+    sliderEl.oninput = () => {
+      playing = false; playBtn.textContent = tx.btnPlay; playBtn.classList.add("paused");
+      if (radarTimer) { clearTimeout(radarTimer); radarTimer = null; }
+      transitionTo(Number(sliderEl.value), true, false, null);
+    };
+    document.querySelectorAll("#radarModePills .mode-pill").forEach((btn) => {
+      btn.onclick = () => {
+        layerMode = btn.dataset.m;
+        document.querySelectorAll("#radarModePills .mode-pill").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        applyLayerVisibility();
+        transitionTo(curIdx, true, true, null);
+      };
+    });
+    applyLayerVisibility();
+    transitionTo(curIdx, true, true, () => scheduleNext(getHoldMs(curIdx)));
+  };
+
+  const renderWmapCycle = () => {
+    const near = jmaRes?.wmap?.near || {};
+    const slides = [];
+    if (near.now?.url) slides.push({ url: near.now.url, label: `🗺️ ${tx.wmapNow} (${near.now.jst || tx.wmapLatest} JST)`, pill: tx.wmapNow, jst: near.now.jst || "" });
+    if (near.ft24?.url) slides.push({ url: near.ft24.url, label: `⏩ 24h (${near.ft24.jst || tx.wmapTomorrow} JST)`, pill: "24h", jst: near.ft24.jst || "" });
+    if (near.ft48?.url) slides.push({ url: near.ft48.url, label: `⏩ 48h (${near.ft48.jst || tx.wmapDay2} JST)`, pill: "48h", jst: near.ft48.jst || "" });
+
+    if (!slides.length) {
+      jmaTimeLbl.textContent = "";
+      jmaBody.innerHTML = `<div style="padding:18px;text-align:center;color:#94A3B8;font-size:0.82rem;">${esc(tx.wmapErr)}</div>`;
+      return;
+    }
+    if (slides.length === 1) {
+      jmaTimeLbl.textContent = slides[0].jst ? `${slides[0].jst} JST` : "";
+      jmaBody.innerHTML = `<div class="media-box" style="background:#FFF;"><div class="pin-wrap"><img src="${esc(slides[0].url)}" alt="Weather Map"/>${pinHtml(nearPin)}</div></div>`;
+      return;
+    }
+
+    jmaBody.innerHTML = `
+      <div class="wmap-bar">
+        <span class="wmap-step-lbl" id="wmapStepLbl">${esc(slides[0].label)}</span>
+        <div class="wmap-pills" id="wmapPills">${slides.map((s, i) => `<button type="button" class="wmap-pill ${i === 0 ? "active" : ""}" data-idx="${i}">${esc(s.pill)}</button>`).join("")}</div>
+      </div>
+      <div class="media-box" id="wmapStage" style="background:#FFF;cursor:pointer;">
+        <div class="pin-wrap">
+          <img class="wmap-sizer" src="${esc(slides[0].url)}" alt=""/>
+          ${slides.map((s, i) => `<img class="wmap-slide" src="${esc(s.url)}" alt="${esc(s.label)}" style="opacity:${i === 0 ? 1 : 0};z-index:${i === 0 ? 2 : 1};"/>`).join("")}
+          ${pinHtml(nearPin)}
+        </div>
+      </div>
+      <div class="radar-credit"><span>${esc(tx.wmapTapHint)}</span><span>${esc(tx.wmapSrc)}</span></div>`;
+
+    jmaTimeLbl.textContent = slides[0].jst ? `${slides[0].jst} JST` : "";
+    const count = slides.length, holdMs = 1500, endHoldMs = 3000, fadeSec = 4.0, loopFadeSec = 0.8;
+    let cur = 0;
+    const imgNodes = Array.from(document.querySelectorAll("#wmapStage .wmap-slide"));
+    const pillNodes = Array.from(document.querySelectorAll("#wmapPills .wmap-pill"));
+    const stepLblEl = document.getElementById("wmapStepLbl");
+    const stageEl = document.getElementById("wmapStage");
+
+    const setHeader = (idx) => {
+      if (stepLblEl) stepLblEl.textContent = slides[idx].label;
+      jmaTimeLbl.textContent = slides[idx].jst ? `${slides[idx].jst} JST` : "";
+      pillNodes.forEach((el, i) => el.classList.toggle("active", i === idx));
+    };
+    const getHoldMs = (idx) => (idx === count - 1 ? endHoldMs : holdMs);
+    const transitionTo = (nextIdx, instant) => {
+      const target = ((nextIdx % count) + count) % count;
+      if (target === cur) return 0;
+      const prev = cur; cur = target;
+      if (wmapTitleTimer) { clearTimeout(wmapTitleTimer); wmapTitleTimer = null; }
+      const durSec = instant ? 0.35 : (prev === count - 1 && target === 0 ? loopFadeSec : fadeSec);
+      const durMs = Math.round(durSec * 1000);
+      imgNodes.forEach((im, i) => {
+        im.style.transition = "none";
+        im.style.zIndex = i === target ? "2" : (i === prev ? "1" : "0");
+        im.style.opacity = i === prev ? "1" : "0";
+      });
+      if (imgNodes[target]) {
+        void imgNodes[target].offsetWidth;
+        imgNodes[target].style.transition = `opacity ${durSec.toFixed(2)}s cubic-bezier(0.20, 0.55, 0.35, 1)`;
+        imgNodes[target].style.opacity = "1";
+      }
+      if (instant) setHeader(target);
+      else wmapTitleTimer = setTimeout(() => { if (activeJmaTab === "wmap") setHeader(target); }, Math.round(durMs * 0.35));
+      return durMs;
+    };
+    const scheduleNext = (waitMs) => {
+      if (wmapTimer) { clearTimeout(wmapTimer); wmapTimer = null; }
+      if (activeJmaTab !== "wmap") return;
+      wmapTimer = setTimeout(() => {
+        if (activeJmaTab !== "wmap") return;
+        const fMs = transitionTo(cur + 1, false);
+        scheduleNext(fMs + getHoldMs(cur));
+      }, waitMs);
+    };
+    pillNodes.forEach((btn, i) => {
+      btn.onclick = (e) => { e.stopPropagation(); const fMs = transitionTo(i, true); scheduleNext(fMs + getHoldMs(cur)); };
+    });
+    if (stageEl) stageEl.onclick = () => { const fMs = transitionTo(cur + 1, true); scheduleNext(fMs + getHoldMs(cur)); };
+    scheduleNext(getHoldMs(0));
+  };
+
+  const renderJma = (tab) => {
+    activeJmaTab = tab;
+    clearMediaTimers();
+    if (tab === "radar") { renderRadar(); return; }
+    if (tab === "wmap") { renderWmapCycle(); return; }
+
+    const frames = jmaRes?.himawari || [];
+    if (!frames.length) {
+      jmaTimeLbl.textContent = "";
+      jmaBody.innerHTML = `<div style="padding:18px;text-align:center;color:#94A3B8;font-size:0.82rem;">${esc(tx.satErr)}</div>`;
+      return;
+    }
+    frames.forEach((f, fi) => {
+      preloadTimers.push(setTimeout(() => { const im = new Image(); im.src = f.url; }, fi * 120));
+    });
+    const last = frames[frames.length - 1];
+    jmaTimeLbl.textContent = last.jst;
+    jmaBody.innerHTML = `
+      <div class="media-box">
+        <div class="pin-wrap">
+          <img id="satImg" src="${esc(last.url)}" alt="Himawari Satellite"/>
+          ${pinHtml(satPin)}
+        </div>
+        <div class="media-fallback" id="satErr">${tx.satLoadErr}</div>
+      </div>`;
+    const satImgEl = document.getElementById("satImg");
+    const satErrEl = document.getElementById("satErr");
+    if (satImgEl && satErrEl) {
+      satImgEl.onerror = () => { satImgEl.style.display = "none"; satErrEl.style.display = "block"; };
+    }
+    let idx = 0;
+    const step = () => {
+      const f = frames[idx];
+      const im = document.getElementById("satImg");
+      if (!im || activeJmaTab !== "sat") return;
+      im.src = f.url;
+      jmaTimeLbl.textContent = f.jst;
+      const isLast = idx === frames.length - 1;
+      idx = (idx + 1) % frames.length;
+      satTimer = setTimeout(step, isLast ? 2200 : 650);
+    };
+    satTimer = setTimeout(step, 800);
+  };
+
+  document.querySelectorAll("#jmaTabs .tab-btn").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll("#jmaTabs .tab-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      renderJma(b.dataset.tab);
+    };
+  });
+  renderJma(initJmaTab);
+}
+
+async function init(forceReload = false) {
+  const mySeq = ++renderSeq;
+  if (forceReload) { radarCache = null; radarCacheKey = ""; }
+  const tx = L();
+  const pathMatch = location.pathname.match(/^\/p\/([a-zA-Z0-9_-]+)\/?$/);
+  const params = new URLSearchParams(location.search);
+  const rawSlug = (pathMatch ? pathMatch[1] : (params.get("s") || "demo")).trim();
+  const slug = rawSlug.replace(/[^a-zA-Z0-9_-]/g, "") || "demo";
+  const cacheKey = `pw_bundle_v2_${slug}`;
+  const appEl = document.getElementById("app");
+
+  // 1) 弱電波対策：localStorageキャッシュがあれば即先行描画
+  let hadCache = false;
+  if (!forceReload) {
+    try {
+      const rawCache = lsGet(cacheKey);
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache);
+        if (parsed?.site && parsed?.omRes?.daily) {
+          hadCache = true;
+          renderApp(parsed, true, parsed.savedHm || "");
+        }
+      }
+    } catch (_) {}
+  }
+
+  // 2) バックグラウンドで最新データを取得
+  let site;
+  try {
+    const r = await fetch(`/sites/${slug}.json?v=${Math.floor(Date.now() / 300000)}`);
+    if (!r.ok) throw new Error("not found");
+    site = await r.json();
+  } catch (_) {
+    if (hadCache) {
+      const op = document.getElementById("offlinePill");
+      if (op) op.textContent = L().offlineKeep;
+      return;
+    }
+    appEl.innerHTML = `<div class="err-box">${tx.errNotFound(esc(slug))}</div>`;
+    return;
+  }
+
+  const latNum = Number(site.lat);
+  const lonNum = Number(site.lon);
+  const inJapan = isInJapan(latNum, lonNum);
+
+  const apiKey = String(site.open_meteo_api_key || "").trim();
+  const omHost = apiKey ? "https://customer-api.open-meteo.com" : "https://api.open-meteo.com";
+  const omUrl = `${omHost}/v1/forecast?latitude=${encodeURIComponent(site.lat)}&longitude=${encodeURIComponent(site.lon)}`
+    + (site.elevation ? `&elevation=${encodeURIComponent(site.elevation)}` : "")
+    + `&hourly=temperature_2m,precipitation,snowfall,precipitation_probability,weather_code`
+    + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset`
+    + `&wind_speed_unit=ms&timezone=auto&past_days=1&forecast_days=14`
+    + (apiKey ? `&apikey=${encodeURIComponent(apiKey)}` : "");
+
+  const jmaPromise = inJapan
+    ? fetch("/api/jma").then((r) => r.json()).catch(() => ({ himawari: [], wmap: { near: {} }, holidays: {} }))
+    : Promise.resolve({ himawari: [], wmap: { near: {} }, holidays: {} });
+
+  const warnPromise = (inJapan && site.jma_area?.office_code && site.jma_area?.city_code)
+    ? fetch(`/api/warning?office=${encodeURIComponent(site.jma_area.office_code)}&city=${encodeURIComponent(site.jma_area.city_code)}&name=${encodeURIComponent(site.jma_area.city_name || "")}`).then((r) => r.json()).catch(() => null)
+    : Promise.resolve(null);
+
+  const notePromise = fetch(`/api/note?id=${encodeURIComponent(slug)}`).then((r) => r.json()).catch(() => null);
+
+  const [omRes, jmaRes, warnRes, noteRes] = await Promise.all([
+    fetch(omUrl).then((r) => r.json()).catch(() => null),
+    jmaPromise,
+    warnPromise,
+    notePromise
+  ]);
+
+  if (mySeq !== renderSeq) return;
+
+  if (!omRes || !omRes.daily) {
+    if (hadCache) {
+      const op = document.getElementById("offlinePill");
+      if (op) op.textContent = L().netWarnKeep;
+      return;
+    }
+    appEl.innerHTML = `<div class="err-box">${esc(L().errWeather)}</div>`;
+    return;
+  }
+
+  const siteNow = getSiteNow(omRes);
+  const savedHm = `${String(siteNow.getHours()).padStart(2, "0")}:${String(siteNow.getMinutes()).padStart(2, "0")}`;
+  const bundle = { slug, site, omRes, jmaRes, warnRes, noteRes, savedHm, lastYearMap: currentBundle?.lastYearMap || {} };
+  lsSet(cacheKey, JSON.stringify(bundle));
+  renderApp(bundle, false, savedHm);
+}
+
+init(false);
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+</script>
+
+</body>
+</html>

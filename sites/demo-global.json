@@ -1,0 +1,33 @@
+{
+  "name": "Alpine Hut Biyori (Global Demo)",
+  "name_en": "Alpine Hut Biyori (Global Demo)",
+  "app_short_name": "Biyori Demo",
+  "area_name": "Zermatt Valley",
+  "area_name_en": "Zermatt Valley",
+  "elevation": 1620,
+  "lat": 46.0207,
+  "lon": 7.7491,
+  "tel": "",
+  "email": "",
+  "homepage_url": "",
+  "note_title": "Host's Note",
+  "note_title_en": "Host's Note",
+  "owner_token_hash": "",
+  "mobile_options": {
+    "show_qr_card": true,
+    "en_hide_tel": true,
+    "en_show_email": false
+  },
+  "jma_area": {},
+  "cameras": [],
+  "monitor_layout": {
+    "left_pct": 60,
+    "cam_h": 490,
+    "map_h": 390,
+    "graph_h": 380,
+    "card_h": 182,
+    "cam_scale": 0.9,
+    "iframe_max_w": 470,
+    "cam1_pct": 0
+  }
+}

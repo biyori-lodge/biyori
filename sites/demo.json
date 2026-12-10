@@ -1,0 +1,45 @@
+{
+  "name": "山小屋びより（サンプル）",
+  "name_en": "Lodge Biyori (Demo)",
+  "app_short_name": "びよりDemo",
+  "area_name": "白樺高原",
+  "area_name_en": "Shirakaba Highland",
+  "city_name_en": "Nagano",
+  "elevation": 1450,
+  "lat": 36.115,
+  "lon": 138.245,
+  "pin_offsets": {
+    "sat_x": 0.0,
+    "sat_y": 0.0,
+    "near_x": 0.0,
+    "near_y": 0.0
+  },
+  "tel": "",
+  "email": "",
+  "homepage_url": "",
+  "note_title": "宿からのひと言",
+  "note_title_en": "Host's Note",
+  "owner_token_hash": "",
+  "mobile_options": {
+    "show_qr_card": true,
+    "en_hide_tel": true,
+    "en_show_email": false
+  },
+  "jma_area": {
+    "office_code": "200000",
+    "city_code": "2020600",
+    "city_name": "茅野市",
+    "pref": "長野県"
+  },
+  "cameras": [],
+  "monitor_layout": {
+    "left_pct": 63,
+    "cam_h": 490,
+    "map_h": 390,
+    "graph_h": 380,
+    "card_h": 182,
+    "cam_scale": 0.9,
+    "iframe_max_w": 470,
+    "cam1_pct": 0
+  }
+}

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E293B" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ひと言投稿｜オーナー専用</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 12px 12px 36px;
+      background: linear-gradient(180deg, #1E293B 0%, #0F172A 45%, #0B1120 100%);
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .hdr {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .hdr-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-owner {
+      display: inline-block; background: rgba(251, 191, 36, 0.2); color: #FDE68A;
+      border: 1px solid rgba(251, 191, 36, 0.5); border-radius: 999px;
+      padding: 2px 9px; font-size: 0.72rem; font-weight: 800;
+    }
+    .fac-name { font-size: 1.12rem; font-weight: 800; margin-top: 4px; word-break: break-word; }
+    .likes-banner {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #D1FAE5;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .sec-title { font-size: 0.86rem; font-weight: 800; color: #E2E8F0; margin: 0 0 8px; line-height: 1.35; }
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px;
+    }
+    .mode-btn {
+      padding: 10px 8px; min-height: 52px; border-radius: 10px; font-size: 0.78rem; font-weight: 800;
+      border: 1px solid #475569; background: #0F172A; color: #CBD5E1; cursor: pointer;
+      line-height: 1.3; overflow-wrap: anywhere;
+    }
+    .mode-btn.active {
+      background: #0284C7; border-color: #38BDF8; color: #FFFFFF;
+    }
+    .stamps {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .stamp-btn {
+      padding: 13px 8px; min-height: 50px; border-radius: 10px; font-size: 0.86rem; font-weight: 800;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(15, 23, 42, 0.85); color: #F8FAFC;
+      cursor: pointer; text-align: center; line-height: 1.3; overflow-wrap: anywhere;
+      touch-action: manipulation;
+    }
+    .stamp-btn:active { background: rgba(2, 132, 199, 0.55); transform: scale(0.98); }
+    .stamp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .txt-area {
+      width: 100%; min-height: 82px; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid #475569; background: #0F172A; color: #FFFFFF;
+      font-size: 1rem; font-family: inherit; resize: vertical; line-height: 1.45;
+    }
+    .txt-area:focus { outline: none; border-color: #38BDF8; }
+    .char-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin: 6px 0 8px; font-size: 0.74rem; color: #94A3B8;
+    }
+    .note-hint {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: #94A3B8;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+    .btn-ai {
+      padding: 13px 10px; min-height: 48px; border-radius: 10px; font-size: 0.86rem; font-weight: 800;
+      border: 1px solid #64748B; background: #1E293B; color: #FDE68A; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn-send {
+      padding: 13px 10px; min-height: 48px; border-radius: 10px; font-size: 0.94rem; font-weight: 800;
+      border: 0; background: #F59E0B; color: #0F172A; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn-send:disabled, .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+    .draft-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .draft-item {
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 9px; padding: 10px 11px; text-align: left; color: #F8FAFC; cursor: pointer;
+    }
+    .draft-item:active { background: rgba(251, 191, 36, 0.18); }
+    .draft-lbl { font-size: 0.72rem; font-weight: 800; color: #FDE68A; margin-bottom: 3px; }
+    .draft-txt { font-size: 0.86rem; line-height: 1.45; }
+    .active-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(251, 191, 36, 0.35);
+      border-left: 4px solid #FBBF24; border-radius: 8px; padding: 10px; margin-bottom: 7px;
+    }
+    .active-en {
+      font-size: 0.75rem;
+      color: #CBD5E1;
+      margin-top: 3px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .active-meta { font-size: 0.72rem; color: #94A3B8; margin-top: 3px; }
+    .btn-del {
+      flex-shrink: 0; padding: 9px 12px; min-height: 40px; border-radius: 8px;
+      border: 1px solid rgba(239, 68, 68, 0.55); background: rgba(127, 29, 29, 0.5);
+      color: #FECACA; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-del:disabled { opacity: 0.5; cursor: not-allowed; }
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+      max-width: 92vw; text-align: center;
+      background: #0284C7; color: #FFF; padding: 11px 18px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      z-index: 100; display: none;
+    }
+    .link-guest {
+      display: block; text-align: center; text-decoration: none; padding: 12px;
+      border-radius: 10px; border: 1px solid #475569; background: rgba(15,23,42,0.75);
+      color: #E2E8F0; font-size: 0.85rem; font-weight: 700;
+    }
+    .err-box {
+      background: #450A0A; border: 1px solid #EF4444; color: #FECACA;
+      padding: 14px; border-radius: 10px; font-size: 0.86rem; line-height: 1.5;
+    }
+    /* らくらくスマホ等で文字サイズ特大・極狭幅になったときだけ安全に1列化 */
+    @media (max-width: 330px) {
+      .stamps, .btn-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <div class="card" style="text-align:center; padding:28px; color:#94A3B8;">オーナー投稿画面を読み込み中...</div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
+    return { "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c];
+  });
+}
+function showToast(msg, isErr) {
+  var el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.background = isErr ? "#DC2626" : "#059669";
+  el.style.display = "block";
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(function() { el.style.display = "none"; }, 2800);
+}
+
+var params = new URLSearchParams(location.search);
+var ownerPathMatch = location.pathname.match(/^\/owner\/([a-zA-Z0-9_-]+)\/?$/);
+var slug = (ownerPathMatch ? ownerPathMatch[1] : (params.get("id") || "")).replace(/[^a-zA-Z0-9_-]/g, "");
+var token = (params.get("k") || "").replace(/[^A-Za-z0-9_-]/g, "");
+var appEl = document.getElementById("app");
+
+var state = {
+  site: null,
+  mode: "daily",
+  activeNotes: [],
+  recentLikes: 0,
+  noteTitle: "施設からのひと言",
+  weatherCtx: {},
+  isSubmitting: false
+};
+
+function postApi(payload) {
+  var bodyObj = Object.assign({ id: slug, token: token }, payload);
+  return fetch("/api/note", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(bodyObj)
+  }).then(function(res) {
+    return res.json().catch(function() { return {}; }).then(function(data) {
+      return { status: res.status, data: data };
+    });
+  });
+}
+
+function fetchWeatherBrief(site) {
+  var omUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(site.lat)
+    + "&longitude=" + encodeURIComponent(site.lon)
+    + (site.elevation ? "&elevation=" + encodeURIComponent(site.elevation) : "")
+    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=auto&forecast_days=1";
+  var jmaArea = site.jma_area || {};
+  var warnReq = (jmaArea.office_code && jmaArea.city_code)
+    ? fetch("/api/warning?office=" + encodeURIComponent(jmaArea.office_code) + "&city=" + encodeURIComponent(jmaArea.city_code) + "&name=" + encodeURIComponent(jmaArea.city_name || ""))
+        .then(function(r) { return r.json(); }).catch(function() { return null; })
+    : Promise.resolve(null);
+
+  return Promise.all([
+    fetch(omUrl).then(function(r) { return r.json(); }).catch(function() { return null; }),
+    warnReq
+  ]).then(function(arr) {
+    var om = arr[0];
+    var warn = arr[1];
+    var d = (om && om.daily) ? om.daily : {};
+    var wmoMap = { 0:"快晴",1:"晴れ",2:"晴時々曇",3:"曇り",45:"霧",61:"小雨",63:"雨",65:"大雨",71:"小雪",73:"雪",75:"大雪",80:"にわか雨",85:"にわか雪",86:"強い雪" };
+    var code = Number((d.weather_code && d.weather_code[0] != null) ? d.weather_code[0] : 3);
+    var wItems = (warn && Array.isArray(warn.items)) ? warn.items : [];
+    var warnNames = wItems.map(function(x) { return x.name; }).join("・") || "なし";
+    return {
+      area_name: site.area_name || "周辺",
+      weather_text: wmoMap[code] || "曇り",
+      max_t: (d.temperature_2m_max && d.temperature_2m_max[0] != null) ? Number(d.temperature_2m_max[0]).toFixed(1) : "-",
+      min_t: (d.temperature_2m_min && d.temperature_2m_min[0] != null) ? Number(d.temperature_2m_min[0]).toFixed(1) : "-",
+      snow_cm: Number((d.snowfall_sum && d.snowfall_sum[0]) || 0),
+      rain_mm: Number((d.precipitation_sum && d.precipitation_sum[0]) || 0),
+      warn_text: warnNames
+    };
+  }).catch(function() {
+    return { area_name: site.area_name || "周辺" };
+  });
+}
+
+function setControlsDisabled(disabled, sendLabel) {
+  var nodes = document.querySelectorAll("[data-stamp], #btnSend, #btnAiDraft, [data-del]");
+  for (var i = 0; i < nodes.length; i++) nodes[i].disabled = disabled;
+  var sendBtn = document.getElementById("btnSend");
+  if (sendBtn) sendBtn.textContent = sendLabel || "📮 投稿する";
+}
+
+function resolveStamps(site, isSnow) {
+  if (site && Array.isArray(site.quick_stamps) && site.quick_stamps.length > 0) {
+    var custom = site.quick_stamps.filter(function(s) {
+      return s && s.label && s.text;
+    }).map(function(s) {
+      return [String(s.label), String(s.text)];
+    });
+    if (custom.length > 0) return custom.slice(0, 4);
+  }
+  return isSnow
+    ? [
+        ["❄️ 新雪・パウダー！", "今朝はいい雪が積もっています！ゲレンデ日和になりそうです。"],
+        ["☀️ 晴天・視界良好", "今日はスッキリ晴れて気持ちのいい朝です！"],
+        ["🛣️ 雪道・凍結注意", "周辺道路に雪・凍結があります。お車の方はゆっくりお越しください。"],
+        ["♨️ お風呂準備OK", "お風呂が温まっています。冷えた体をゆっくり温めてください。"]
+      ]
+    : [
+        ["🌿 爽やかな朝です", "今朝は空気が澄んで気持ちのいい朝です！ゆっくりお過ごしください。"],
+        ["☀️ 絶好の行楽日和", "今日はスッキリ晴れてお出かけ日和です！"],
+        ["☔ 雨具のご用意を", "お天気が崩れそうです。お出かけの際は雨具があると安心です。"],
+        ["♨️ お風呂準備OK", "お風呂が温まっています。旅の疲れをゆっくり癒してください。"]
+      ];
+}
+
+function render() {
+  var site = state.site;
+  var areaLabel = site.area_name || "周辺";
+  var nowMonth = new Date(Date.now() + (new Date().getTimezoneOffset() + 540) * 60000).getMonth() + 1;
+  var isSnow = [12, 1, 2, 3].indexOf(nowMonth) >= 0;
+  var stamps = resolveStamps(site, isSnow);
+
+  var activeHtml = state.activeNotes.length
+    ? state.activeNotes.slice(0, 5).map(function(n) {
+        var badge = n.mode === "season" ? "🌸 季節便り" : "⚡ 本日限定";
+        var exp = String(n.expires_date || "").slice(5).replace("-", "/");
+        var hm = String(n.created_at || "").slice(11, 16);
+        var likes = Number(n.likes || 0) > 0 ? " ｜ 👍 " + n.likes + "件" : "";
+        var enSub = n.body_en ? '<div class="active-en">🌐 EN: ' + esc(n.body_en) + "</div>" : "";
+        return (
+          '<div class="active-item">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:0.9rem;font-weight:700;line-height:1.4;word-break:break-word;">' + esc(n.body) + "</div>" +
+              enSub +
+              '<div class="active-meta">' + badge + "（〜" + esc(exp) + "）｜ " + esc(hm) + likes + "</div>" +
+            "</div>" +
+            '<button class="btn-del" data-del="' + esc(n.id) + '">取消</button>' +
+          "</div>"
+        );
+      }).join("")
+    : '<div style="font-size:0.8rem;color:#94A3B8;">現在表示中のひと言はありません（書かない日は枠ごと自動で非表示です）。</div>';
+
+  var samplePlaceholder = isSnow
+    ? "例：今朝の" + areaLabel + "は最高の雪質です！／ お風呂が温まっています！"
+    : "例：今朝の" + areaLabel + "は気持ちのいい青空です！／ 周辺の花が見頃です！";
+
+  appEl.innerHTML =
+    '<div class="hdr">' +
+      '<div class="hdr-top">' +
+        '<span class="badge-owner">🔒 オーナー専用投稿</span>' +
+        '<span style="font-size:0.74rem;color:#94A3B8;">💬 ' + esc(state.noteTitle) + "</span>" +
+      "</div>" +
+      '<div class="fac-name">🏔️ ' + esc(site.name) + "</div>" +
+    "</div>" +
+    (state.recentLikes > 0 ? '<div class="likes-banner">✨ 直近3日間のひと言に、お客様から「見たよ 👍」が ' + state.recentLikes + " 件届いています！</div>" : "") +
+    '<div class="card">' +
+      '<div class="sec-title">① 表示期間をえらぶ</div>' +
+      '<div class="mode-switch">' +
+        '<button class="mode-btn ' + (state.mode === "daily" ? "active" : "") + '" id="modeDaily">⚡ 今日だけ<br><span style="font-size:0.68rem;font-weight:500;">翌朝に自動消滅</span></button>' +
+        '<button class="mode-btn ' + (state.mode === "season" ? "active" : "") + '" id="modeSeason">🌸 季節便り<br><span style="font-size:0.68rem;font-weight:500;">30日間表示(オフ向け)</span></button>' +
+      "</div>" +
+      '<div class="sec-title">② 1タップで即投稿（2秒で完了）</div>' +
+      '<div class="stamps">' +
+        stamps.map(function(s, i) { return '<button class="stamp-btn" data-stamp="' + i + '">' + esc(s[0]) + "</button>"; }).join("") +
+      "</div>" +
+    "</div>" +
+    '<div class="card">' +
+      '<div class="sec-title">③ 自由に書く（音声入力もOK・AI下書き可）</div>' +
+      '<textarea class="txt-area" id="noteInput" maxlength="80" placeholder="' + esc(samplePlaceholder) + '"></textarea>' +
+      '<div class="char-row">' +
+        "<span>キーボードの🎤マイクボタンで音声入力できます</span>" +
+        '<span id="charCnt">0 / 80</span>' +
+      "</div>" +
+      '<div class="btn-row">' +
+        '<button class="btn-ai" id="btnAiDraft">✨ AIで3案</button>' +
+        '<button class="btn-send" id="btnSend">📮 投稿する</button>' +
+      "</div>" +
+      '<div class="note-hint">💡 宿の外のファンも見られるため、Wi-Fiパスワードや留守情報だけ控えて気軽に書いてください（日本語で投稿すると英語表示へも自動翻訳されます）。</div>' +
+      '<div class="draft-list" id="draftList"></div>' +
+    "</div>" +
+    '<div class="card">' +
+      '<div class="sec-title">📺 現在表示中のひと言</div>' +
+      activeHtml +
+    "</div>" +
+    '<a class="link-guest" href="/p/' + encodeURIComponent(slug) + '/">📱 お客様スマホ画面を確認する ↗</a>';
+
+  document.getElementById("modeDaily").onclick = function() { if (!state.isSubmitting) { state.mode = "daily"; render(); } };
+  document.getElementById("modeSeason").onclick = function() { if (!state.isSubmitting) { state.mode = "season"; render(); } };
+
+  var inputEl = document.getElementById("noteInput");
+  var cntEl = document.getElementById("charCnt");
+  inputEl.oninput = function() { cntEl.textContent = inputEl.value.length + " / 80"; };
+
+  function submitText(text) {
+    if (state.isSubmitting) return;
+    var clean = String(text || "").trim();
+    if (!clean) { showToast("文章を入力してください", true); return; }
+    state.isSubmitting = true;
+    setControlsDisabled(true, "投稿中...");
+    postApi({
+      action: "upsert",
+      note_title: state.noteTitle,
+      note: { body: clean, mode: state.mode, source: "mobile" }
+    }).then(function(res) {
+      if (res.data && res.data.ok) {
+        state.activeNotes = res.data.active_notes || [];
+        var tSt = res.data.translate_status || "";
+        var okNormal = (tSt === "ok" || tSt === "provided" || tSt === "ascii" || tSt === "no_api_key");
+        var okMsg = okNormal
+          ? "✅ 反映しました！（スマホ＆モニターへ表示）"
+          : "✅ 投稿完了（※英訳スキップ: " + (tSt || "unknown") + "）";
+        showToast(okMsg, false);
+        state.isSubmitting = false;
+        render();
+      } else {
+        showToast((res.data && res.data.error) || "投稿に失敗しました", true);
+        state.isSubmitting = false;
+        setControlsDisabled(false);
+      }
+    }).catch(function() {
+      showToast("通信エラーが発生しました", true);
+      state.isSubmitting = false;
+      setControlsDisabled(false);
+    });
+  }
+
+  var stampNodes = document.querySelectorAll("[data-stamp]");
+  for (var si = 0; si < stampNodes.length; si++) {
+    (function(btn) {
+      btn.onclick = function() {
+        var idx = Number(btn.getAttribute("data-stamp"));
+        submitText(stamps[idx][1]);
+      };
+    })(stampNodes[si]);
+  }
+
+  document.getElementById("btnSend").onclick = function() { submitText(inputEl.value); };
+
+  document.getElementById("btnAiDraft").onclick = function() {
+    if (state.isSubmitting) return;
+    var btn = document.getElementById("btnAiDraft");
+    var listEl = document.getElementById("draftList");
+    btn.disabled = true;
+    btn.textContent = "作成中...";
+    postApi({
+      action: "draft",
+      context: Object.assign({}, state.weatherCtx, { is_snow: isSnow, mode: state.mode })
+    }).then(function(res) {
+      btn.disabled = false;
+      btn.textContent = "✨ AIで3案";
+      var drafts = (res.data && res.data.drafts) ? res.data.drafts : [];
+      if (!drafts.length) { showToast("下書きを取得できませんでした", true); return; }
+      listEl.innerHTML = drafts.map(function(d, i) {
+        return (
+          '<button type="button" class="draft-item" data-di="' + i + '">' +
+            '<div class="draft-lbl">' + esc(d.label) + "（タップで入力欄へ）</div>" +
+            '<div class="draft-txt">' + esc(d.text) + "</div>" +
+          "</button>"
+        );
+      }).join("");
+      var dNodes = listEl.querySelectorAll("[data-di]");
+      for (var j = 0; j < dNodes.length; j++) {
+        (function(el) {
+          el.onclick = function() {
+            var di = Number(el.getAttribute("data-di"));
+            inputEl.value = drafts[di].text;
+            cntEl.textContent = inputEl.value.length + " / 80";
+            inputEl.focus();
+          };
+        })(dNodes[j]);
+      }
+    }).catch(function() {
+      btn.disabled = false;
+      btn.textContent = "✨ AIで3案";
+      showToast("通信エラーが発生しました", true);
+    });
+  };
+
+  var delNodes = document.querySelectorAll("[data-del]");
+  for (var dk = 0; dk < delNodes.length; dk++) {
+    (function(btn) {
+      btn.onclick = function() {
+        if (state.isSubmitting) return;
+        state.isSubmitting = true;
+        setControlsDisabled(true, "処理中...");
+        postApi({ action: "delete", note_id: btn.getAttribute("data-del") }).then(function(res) {
+          if (res.data && res.data.ok) {
+            state.activeNotes = res.data.active_notes || [];
+            showToast("🗑️ 取り消しました", false);
+            state.isSubmitting = false;
+            render();
+          } else {
+            showToast((res.data && res.data.error) || "取り消しに失敗しました", true);
+            state.isSubmitting = false;
+            setControlsDisabled(false);
+          }
+        }).catch(function() {
+          showToast("通信エラーが発生しました", true);
+          state.isSubmitting = false;
+          setControlsDisabled(false);
+        });
+      };
+    })(delNodes[dk]);
+  }
+}
+
+function boot() {
+  if (!slug || !token) {
+    appEl.innerHTML = '<div class="err-box">🔑 オーナー専用QRコードからアクセスしてください。</div>';
+    return;
+  }
+  fetch("/sites/" + slug + ".json?v=" + Math.floor(Date.now() / 300000))
+    .then(function(sRes) {
+      if (!sRes.ok) throw new Error("site not found");
+      return sRes.json();
+    })
+    .then(function(siteData) {
+      state.site = siteData;
+      state.noteTitle = siteData.note_title || "施設からのひと言";
+      return postApi({ action: "verify" });
+    })
+    .then(function(verify) {
+      if (!verify || !verify.data || !verify.data.ok) {
+        var errMsg = (verify && verify.data && verify.data.error) || "認証に失敗しました。管理画面のQRコードを再度読み込んでください。";
+        appEl.innerHTML = '<div class="err-box">🔒 ' + esc(errMsg) + "</div>";
+        return null;
+      }
+      state.activeNotes = verify.data.active_notes || [];
+      state.recentLikes = Number(verify.data.recent_likes || 0);
+      if (verify.data.note_title) state.noteTitle = verify.data.note_title;
+      return fetchWeatherBrief(state.site).then(function(ctx) {
+        state.weatherCtx = ctx;
+        render();
+      });
+    })
+    .catch(function() {
+      appEl.innerHTML = '<div class="err-box">施設データ（' + esc(slug) + "）が見つかりません。</div>";
+    });
+}
+
+boot();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(function() {});
+}
+</script>
+
+</body>
+</html>
