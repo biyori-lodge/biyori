@@ -239,19 +239,22 @@
       gap: 8px;
       overflow: hidden;
     }
+    .tile-box.fit-wrap {
+      container-type: size;
+    }
     .pin-stage {
       position: relative;
-      height: 100%;
-      max-width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      aspect-ratio: var(--ar, 1 / 1);
+      width: min(100cqw, calc(100cqh * var(--ar, 1)));
+      height: min(100cqh, calc(100cqw / var(--ar, 1)));
     }
-    .pin-stage img.fit-img {
+    .pin-stage img.fit-img,
+    .pin-stage img.wmap-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
       height: 100%;
-      width: auto;
-      max-width: 100%;
-      object-fit: contain;
+      object-fit: fill;
       display: block;
     }
     .pin-dot {
@@ -1014,20 +1017,31 @@ function buildOfflineQrSvg(text) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}" shape-rendering="crispEdges"><rect width="${vb}" height="${vb}" fill="#FFFFFF"/><path fill="#000000" d="${d}"/></svg>`;
 }
 
-function calcHimawariPin(lat, lon, ox = 0, oy = 0) {
-  if (lat < 20 || lat > 50 || lon < 120 || lon > 150) return null;
+function calcHimawariPin(lat, lon, offX = 0, offY = 0) {
+  if (lat < 20 || lat > 48 || lon < 115 || lon > 155) return null;
+  // 気象衛星センター ひまわり日本域(jpn): メルカトル図法 (20〜48°N, 115〜155°E)
+  const merc = (deg) => Math.log(Math.tan(Math.PI / 4 + (deg * Math.PI) / 360));
+  const mTop = merc(48), mBot = merc(20);
+  const x = ((lon - 115) / 40) * 100 + Number(offX || 0);
+  const y = ((mTop - merc(lat)) / (mTop - mBot)) * 100 + Number(offY || 0);
   return [
-    Math.max(1, Math.min(99, ((lon - 120) / 30) * 100 + Number(ox || 0))),
-    Math.max(1, Math.min(99, ((50 - lat) / 30) * 100 + Number(oy || 0)))
+    Math.max(1, Math.min(99, x)),
+    Math.max(1, Math.min(99, y))
   ];
 }
-function calcNearMapPin(lat, lon, ox = 0, oy = 0) {
+function calcNearMapPin(lat, lon, offX = 0, offY = 0) {
   if (lat < 15 || lat > 55 || lon < 110 || lon > 160) return null;
+  // 気象庁 日本周辺天気図(SPAS/FSAS): ポーラーステレオ図法 (基準経線 135°E)
+  const r = Math.tan(((90 - lat) * Math.PI) / 360);
+  const dLon = ((lon - 135) * Math.PI) / 180;
+  const x = 49.5 + 172.2 * r * Math.sin(dLon) + Number(offX || 0);
+  const y = -39.9 + 172.2 * r * Math.cos(dLon) + Number(offY || 0);
   return [
-    Math.max(1, Math.min(99, ((lon - 118) / 34) * 100 + Number(ox || 0))),
-    Math.max(1, Math.min(99, 8 + ((49 - lat) / 31) * 84 + Number(oy || 0)))
+    Math.max(1, Math.min(99, x)),
+    Math.max(1, Math.min(99, y))
   ];
 }
+
 function computeRadarGrid(lat, lon, radiusKm = 100, zoom = 8) {
   const n = Math.pow(2, zoom), rad = (lat * Math.PI) / 180;
   const cx = ((lon + 180) / 360) * n;
@@ -1282,13 +1296,22 @@ function mountHimawariTile(el, frames, pinPos) {
       <span class="tile-title">${esc(tx.satTitle)}</span>
       <span class="tile-ts" id="mSatTs">${esc(last.jst)}</span>
     </div>
-    <div class="tile-box" style="padding:2px;">
-      <div class="pin-stage">
+    <div class="tile-box fit-wrap" style="padding:2px;">
+      <div class="pin-stage" id="mSatStage" style="--ar:1.175;">
         <img id="mSatImg" class="fit-img" src="${esc(last.url)}" alt="Himawari"/>
         ${pinHtml}
       </div>
     </div>`;
 
+  const satStage = document.getElementById("mSatStage");
+  const satFirst = document.getElementById("mSatImg");
+  if (satStage && satFirst) {
+    satFirst.onload = () => {
+      if (satFirst.naturalWidth > 0 && satFirst.naturalHeight > 0) {
+        satStage.style.setProperty("--ar", String(satFirst.naturalWidth / satFirst.naturalHeight));
+      }
+    };
+  }
   frames.forEach((f, i) => addTimeout(() => { const im = new Image(); im.src = f.url; }, i * 140));
   if (frames.length <= 1) return;
   let idx = 0;
@@ -1489,13 +1512,24 @@ function mountWmapTile(el, nearMaps, pinPos) {
       <span class="tile-title" id="mWmapTtl">${esc(slides[0].title)}</span>
       ${pillsHtml}
     </div>
-    <div class="tile-box light-bg" id="mWmapBox" style="padding:2px;cursor:pointer;">
-      <div class="pin-stage" id="mWmapStage">
-        <img class="wmap-sizer" src="${esc(slides[0].url)}" alt=""/>
+    <div class="tile-box light-bg fit-wrap" id="mWmapBox" style="padding:2px;cursor:pointer;">
+      <div class="pin-stage" id="mWmapStage" style="--ar:1;">
         ${layersHtml}
         ${pinHtml}
       </div>
     </div>`;
+
+  const wStage = document.getElementById("mWmapStage");
+  const wFirst = wStage ? wStage.querySelector(".wmap-slide") : null;
+  if (wStage && wFirst) {
+    const syncAr = () => {
+      if (wFirst.naturalWidth > 0 && wFirst.naturalHeight > 0) {
+        wStage.style.setProperty("--ar", String(wFirst.naturalWidth / wFirst.naturalHeight));
+      }
+    };
+    wFirst.onload = syncAr;
+    if (wFirst.complete) syncAr();
+  }
 
   if (slides.length <= 1) return;
   const imgs = Array.from(el.querySelectorAll("#mWmapStage .wmap-slide"));

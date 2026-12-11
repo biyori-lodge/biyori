@@ -1190,19 +1190,30 @@ function buildOfflineQrSvg(text) {
 }
 
 function calcHimawariPin(lat, lon, offX = 0, offY = 0) {
-  if (lat < 20 || lat > 50 || lon < 120 || lon > 150) return null;
+  if (lat < 20 || lat > 48 || lon < 115 || lon > 155) return null;
+  // 気象衛星センター ひまわり日本域(jpn): メルカトル図法 (20〜48°N, 115〜155°E)
+  const merc = (deg) => Math.log(Math.tan(Math.PI / 4 + (deg * Math.PI) / 360));
+  const mTop = merc(48), mBot = merc(20);
+  const x = ((lon - 115) / 40) * 100 + Number(offX || 0);
+  const y = ((mTop - merc(lat)) / (mTop - mBot)) * 100 + Number(offY || 0);
   return [
-    Math.max(1, Math.min(99, ((lon - 120) / 30) * 100 + Number(offX || 0))),
-    Math.max(1, Math.min(99, ((50 - lat) / 30) * 100 + Number(offY || 0)))
+    Math.max(1, Math.min(99, x)),
+    Math.max(1, Math.min(99, y))
   ];
 }
 function calcNearMapPin(lat, lon, offX = 0, offY = 0) {
   if (lat < 15 || lat > 55 || lon < 110 || lon > 160) return null;
+  // 気象庁 日本周辺天気図(SPAS/FSAS): ポーラーステレオ図法 (基準経線 135°E)
+  const r = Math.tan(((90 - lat) * Math.PI) / 360);
+  const dLon = ((lon - 135) * Math.PI) / 180;
+  const x = 49.5 + 172.2 * r * Math.sin(dLon) + Number(offX || 0);
+  const y = -39.9 + 172.2 * r * Math.cos(dLon) + Number(offY || 0);
   return [
-    Math.max(1, Math.min(99, ((lon - 118) / 34) * 100 + Number(offX || 0))),
-    Math.max(1, Math.min(99, 8 + ((49 - lat) / 31) * 84 + Number(offY || 0)))
+    Math.max(1, Math.min(99, x)),
+    Math.max(1, Math.min(99, y))
   ];
 }
+
 function computeRadarGrid(lat, lon, radiusKm = 100, zoom = 8) {
   const n = Math.pow(2, zoom);
   const latRad = (lat * Math.PI) / 180;
