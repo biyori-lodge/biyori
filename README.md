@@ -6,6 +6,47 @@
 
 ---
 
+## 🌐 Live Demo
+
+Try it directly in your browser — no installation required:
+
+| Mode | Region | Demo Link |
+| :--- | :--- | :--- |
+| **Front-Desk Signage (16:9)** | Japan Full-Spec (Shirakaba Highland, 1,450m) | [Open Monitor Demo](https://biyori.pages.dev/m/demo/?lang=en) / [日本語](https://biyori.pages.dev/m/demo/?lang=ja) |
+| **Guest Mobile PWA** | Japan Full-Spec (Radar, Himawari, JMA Maps) | [Open JP Mobile Demo](https://biyori.pages.dev/p/demo/?lang=en) / [日本語](https://biyori.pages.dev/p/demo/?lang=ja) |
+| **Guest Mobile PWA** | Global Auto-Minimal (Zermatt Valley, 1,620m) | [Open Global Demo](https://biyori.pages.dev/p/demo-global/?lang=en) |
+
+---
+
+## 🎥 In Action (10-Second Demos)
+
+### Front-Desk Digital Signage — Live Radar, Himawari, Weather Maps & Instant EN/JA Toggle
+https://github.com/user-attachments/assets/3d64f988-7782-405f-9460-cc91e2db7e28
+
+### 10-Second Host Note — AI Drafts & Auto-Translation to English
+https://github.com/user-attachments/assets/718287f5-ee98-44d3-a5c6-dd7c0fc40a99
+
+---
+
+## 📸 Screenshots
+
+### Front-Desk Digital Signage (16:9 / No-Camera Auto-Layout)
+![Front-Desk Signage Demo](docs/monitor-demo.png)
+
+### Guest Mobile PWA & Owner Micro-Post UI
+<table>
+  <tr>
+    <th width="33%">Japan Full-Spec (Mobile)</th>
+    <th width="33%">Global Minimal (Zermatt)</th>
+    <th width="33%">Owner 10-Sec Post UI</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/mobile-jp.png" alt="Japan Mobile Demo" width="260" /></td>
+    <td align="center"><img src="docs/mobile-global.png" alt="Global Mobile Demo" width="260" /></td>
+    <td align="center"><img src="docs/owner-demo.png" alt="Owner Post Demo" width="260" /></td>
+  </tr>
+</table>
+
 ## Why biyori?
 
 For 25 years, I have returned to the same ski mountain every winter. Over those years, I watched two beloved family-run lodges—places that always greeted me with a warm *"welcome back"*—quietly turn off their lights for good.
