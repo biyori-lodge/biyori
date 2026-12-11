@@ -239,6 +239,14 @@
       gap: 8px;
       overflow: hidden;
     }
+    /* カメラ未登録時：左に雨雪レーダーを大きく、右にひまわり＆天気図を上下配置 */
+    .jma-row.no-cam {
+      grid-template-columns: 1.45fr 1fr;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .jma-row.no-cam #radarSlot { grid-column: 1; grid-row: 1 / 3; }
+    .jma-row.no-cam #satSlot   { grid-column: 2; grid-row: 1; }
+    .jma-row.no-cam #wmapSlot  { grid-column: 2; grid-row: 2; }
     .tile-box.fit-wrap {
       container-type: size;
     }
@@ -273,9 +281,8 @@
     /* 雨雪レーダー（正方形・中央フィット） */
     .radar-stage {
       position: relative;
-      height: 100%;
-      max-width: 100%;
-      aspect-ratio: 1 / 1;
+      width: min(100cqw, 100cqh);
+      height: min(100cqw, 100cqh);
       overflow: hidden;
       border-radius: 6px;
       background: #0B1220;
@@ -1291,6 +1298,7 @@ function mountHimawariTile(el, frames, pinPos) {
   }
   const last = frames[frames.length - 1];
   const pinHtml = pinPos ? `<div class="pin-dot" style="left:${pinPos[0].toFixed(2)}%;top:${pinPos[1].toFixed(2)}%;"></div>` : "";
+  
   el.innerHTML = `
     <div class="tile-hdr">
       <span class="tile-title">${esc(tx.satTitle)}</span>
@@ -1306,12 +1314,15 @@ function mountHimawariTile(el, frames, pinPos) {
   const satStage = document.getElementById("mSatStage");
   const satFirst = document.getElementById("mSatImg");
   if (satStage && satFirst) {
-    satFirst.onload = () => {
+    const syncSatAr = () => {
       if (satFirst.naturalWidth > 0 && satFirst.naturalHeight > 0) {
         satStage.style.setProperty("--ar", String(satFirst.naturalWidth / satFirst.naturalHeight));
       }
     };
+    satFirst.onload = syncSatAr;
+    if (satFirst.complete) syncSatAr();
   }
+
   frames.forEach((f, i) => addTimeout(() => { const im = new Image(); im.src = f.url; }, i * 140));
   if (frames.length <= 1) return;
   let idx = 0;
@@ -1371,7 +1382,7 @@ function mountRadarTile(el, radarData, lat, lon, isSnow) {
       <span class="tile-title">${esc(title)}</span>
       <span class="tile-ts" id="mRadTs"></span>
     </div>
-    <div class="tile-box" style="padding:2px;">
+    <div class="tile-box fit-wrap" style="padding:2px;">
       <div class="radar-stage" id="mRadStage">
         <div class="r-layer r-base">${baseImgs}</div>
         <div class="r-layer r-rain">${buildRainBuf(0)}${buildRainBuf(1)}</div>
@@ -1512,8 +1523,8 @@ function mountWmapTile(el, nearMaps, pinPos) {
       <span class="tile-title" id="mWmapTtl">${esc(slides[0].title)}</span>
       ${pillsHtml}
     </div>
-    <div class="tile-box light-bg fit-wrap" id="mWmapBox" style="padding:2px;cursor:pointer;">
-      <div class="pin-stage" id="mWmapStage" style="--ar:1;">
+    <div class="tile-box fit-wrap" id="mWmapBox" style="padding:2px;cursor:pointer;">
+      <div class="pin-stage" id="mWmapStage" style="--ar:1;background:#FFFFFF;border-radius:6px;overflow:hidden;">
         ${layersHtml}
         ${pinHtml}
       </div>
@@ -1714,7 +1725,7 @@ function renderMonitor(bundle) {
                <div class="tile-col" id="camSlot1" style="flex:0 0 calc(${c1Pct}% - 4px);"></div>`}
         </div>` : ""}
       ${inJapan ? `
-        <div class="jma-row" style="${jmaFlex}">
+        <div class="jma-row ${cams.length === 0 ? "no-cam" : ""}" style="${jmaFlex}">
           <div class="tile-col" id="satSlot"></div>
           <div class="tile-col" id="radarSlot"></div>
           <div class="tile-col" id="wmapSlot"></div>
