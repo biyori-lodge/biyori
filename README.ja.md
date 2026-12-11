@@ -2,7 +2,59 @@
 
 **小さな個人宿の「おかえりなさい」を、1年でも長く支えるための軽量な天気・案内アプリ。**
 
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](./LICENSE)
+[![Deploy: Cloudflare Pages](https://img.shields.io/badge/Deploy-Cloudflare%20Pages-F38020?logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
+[![Zero Build](https://img.shields.io/badge/Build-ビルド不要%20(静的HTML%2FJS)-10B981)](#5分で始めるセットアップcloudflare-pages)
+[![Live Demo](https://img.shields.io/badge/Demo-biyori.pages.dev-0284C7)](https://biyori.pages.dev/m/demo/?lang=ja)
+
 [🇬🇧 English README](./README.md)
+
+---
+
+## 🌐 ライブデモ
+
+インストール不要で、ブラウザからそのまま触ってお試しいただけます。
+
+| 画面モード | 地域・仕様 | デモリンク |
+| :--- | :--- | :--- |
+| **フロント横長モニター (16:9)** | 日本フルスペック（白樺高原・標高 1,450m） | [モニターデモを開く](https://biyori.pages.dev/m/demo/?lang=ja) / [English](https://biyori.pages.dev/m/demo/?lang=en) |
+| **お客様スマホ用 PWA** | 日本フルスペック（雨雪レーダー・ひまわり・天気図） | [日本スマホデモを開く](https://biyori.pages.dev/p/demo/?lang=ja) / [English](https://biyori.pages.dev/p/demo/?lang=en) |
+| **お客様スマホ用 PWA** | 海外自動引き算モード（ツェルマット・標高 1,620m） | [海外スマホデモを開く](https://biyori.pages.dev/p/demo-global/?lang=en) |
+
+---
+
+## 🎥 動作イメージ（10秒デモ）
+
+### フロント横長モニター — 雨雪レーダー・ひまわり・天気図＆日英リアルタイム切替
+
+https://github.com/user-attachments/assets/3d64f988-7782-405f-9460-cc91e2db7e28
+
+### オーナー10秒投稿 — AI下書き提案＆自然な英語への自動翻訳
+
+https://github.com/user-attachments/assets/718287f5-ee98-44d3-a5c6-dd7c0fc40a99
+
+---
+
+## 📸 スクリーンショット
+
+### フロント横長モニター（16:9 ／ カメラ未登録時の自動2列レイアウト）
+
+![フロント横長モニターデモ](docs/monitor-demo.png)
+
+### お客様スマホ用 PWA ＆ オーナー10秒投稿画面
+
+<table>
+  <tr>
+    <th width="33%">日本フルスペック（スマホ）</th>
+    <th width="33%">海外引き算モード（ツェルマット）</th>
+    <th width="33%">オーナー10秒投稿UI</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/mobile-jp.png" alt="日本スマホデモ" width="260" /></td>
+    <td align="center"><img src="docs/mobile-global.png" alt="海外スマホデモ" width="260" /></td>
+    <td align="center"><img src="docs/owner-demo.png" alt="オーナー投稿デモ" width="260" /></td>
+  </tr>
+</table>
 
 ---
 
@@ -20,18 +72,19 @@
 
 ---
 
-## 1つのJSONで動く3つの画面
+## 1つのJSONで動く画面構成
 
 `sites/<宿ID>.json` を1枚置くだけで、以下の画面がすべて連動して動きます。
 
 | パス | 用途 | 主な特徴 |
 | :--- | :--- | :--- |
 | **`/p/{slug}/`** | **お客様スマホ用 PWA** | 宿の標高を反映した時間別・2週間予報、**去年の今日（昨年同日）の天気**、周辺ライブカメラ、オフラインQRシェア、端末内保存の1タップ帰宅ルート案内、弱電波キャッシュ。 |
-| **`/m/{slug}/`** | **フロント横長モニター** | ロビーのテレビやサブモニター向けの16:9・スクロールなし全画面表示。30分ごとの気象自動更新、5分ごとのオーナーひと言反映。 |
+| **`/m/{slug}/`** | **フロント横長モニター** | ロビーのテレビやサブモニター向けの16:9・スクロールなし全画面表示。カメラ有無に応じた自動レイアウト、30分ごとの気象自動更新、5分ごとのオーナーひと言反映。 |
 | **`/owner/{slug}/?k={token}`** | **オーナー10秒投稿** | ID・パスワード入力不要の専用URL。1タップ速報ボタン、音声入力しやすい大きめUI、AI下書き提案（任意）。 |
 | **`/about/`** | **案内・思想ページ** | 各画面の隅にある `Powered by biyori` から開く、静かな奥付ページ。 |
 
 ### 日本国内・海外の自動切り替え
+
 - **日本国内の座標：** 気象庁の雨雪レーダー（宿中心・半径100km）・ひまわり赤外衛星動画・地上天気図（実況/24h/48h）・市町村別の警報注意報・日本の祝日・JARTIC道路規制を自動で有効化します。
 - **海外の座標：** 日本専用パネルを自動で非表示にし、現地のタイムゾーン（`timezone=auto`）および南半球のスノーシーズン（6〜9月）へ自動対応します。
 
@@ -42,21 +95,50 @@
 Node.js などのビルド作業は一切不要です。
 
 ### 1. リポジトリをフォークして Cloudflare Pages へ接続
+
 1. このリポジトリを GitHub で **Fork** します。
 2. Cloudflare ダッシュボードで **Workers & Pages → 作成 → Pages → Git に接続** を開き、フォークしたリポジトリを選びます。
 3. ビルド設定は以下のように空のままデプロイします。
    - **フレームワークプリセット:** `なし`
    - **ビルドコマンド:** *(空欄)*
-   - **ビルド出力ディレクトリ:** `/`
+   - **ビルド出力ディレクトリ:** `/` *(または空欄)*
 4. 公開後、`/p/demo/`（日本の山宿デモ）または `/p/demo-global/`（海外ロッヂデモ）を開いて動作を確認します。
 
 ### 2. 自分の宿ファイル（`sites/<宿ID>.json`）を追加
-`sites/demo.json` をコピーして `sites/<半角英数字の宿ID>.json` を作り、宿名・緯度・経度・標高・カメラURL等を書き換えます。
+
+`sites/demo.json`（または `sites/demo-global.json`）をコピーして `sites/<半角英数字の宿ID>.json` を作り、宿名・緯度・経度・標高・カメラURL等を書き換えます。
+
+```json
+{
+  "name": "山小屋びより",
+  "name_en": "Lodge Biyori",
+  "app_short_name": "びより",
+  "area_name": "白樺高原",
+  "area_name_en": "Shirakaba Highland",
+  "elevation": 1450,
+  "lat": 36.115,
+  "lon": 138.245,
+  "tel": "",
+  "email": "",
+  "homepage_url": "[https://example.com](https://example.com)",
+  "note_title": "宿からのひと言",
+  "note_title_en": "Host's Note",
+  "owner_token_hash": "",
+  "mobile_options": {
+    "show_qr_card": true,
+    "en_hide_tel": true,
+    "en_show_email": false
+  },
+  "jma_area": {},
+  "cameras": []
+}
+```
 
 - **宿専用PWAアイコン（任意）：** `512×512` の正方形PNGを `sites/<宿ID>.png`（お客様用）と `sites/<宿ID>_owner.png`（オーナー用）に置くと自動適用されます。未配置時は `biyori` 標準アイコンが使われます。
 - **1タップ速報文言のカスタマイズ（任意）：** JSONに `"quick_stamps": [{"label": "❄️ 新雪！", "text": "今朝はいい雪が降りました！"}]`（最大4件）を入れると、オーナー投稿画面のボタン文言を上書きできます。
 
 ### 3. オーナーひと言機能を有効にする（任意・Cloudflare KV）
+
 `/owner/{slug}/` を使う場合のみ、以下を設定します。
 
 1. Cloudflare ダッシュボードで KV Namespace（例：`PENSION_NOTES`）を作成します。
@@ -72,6 +154,7 @@ Node.js などのビルド作業は一切不要です。
 5. オーナーのスマホで `/owner/<宿ID>/?k=<秘密キー>` を開き、「ホーム画面に追加」すれば準備完了です。
 
 ### 4. 環境変数（すべて任意・BYOK方式）
+
 APIキーを設定しなくても、天気・レーダー・ライブカメラ・ひと言投稿はすべて正常に動作します。
 
 | 環境変数名 | 必須 | 説明 |
@@ -85,6 +168,7 @@ APIキーを設定しなくても、天気・レーダー・ライブカメラ�
 ---
 
 ## プライバシーと安全設計
+
 - **トラッキングなし：** アクセス解析・広告・Cookie・会員登録は一切ありません。
 - **帰宅先は端末内のみ保存：** お客様が登録した自宅や最寄りICの情報はスマホ内の `localStorage` にのみ保存され、宿や外部サーバーへ送信されません。
 - **検索エンジン非公開：** すべての店舗ページに `X-Robots-Tag: noindex, nofollow` を付与し、個人宿が意図せず検索結果に晒されるのを防ぎます。
@@ -92,6 +176,7 @@ APIキーを設定しなくても、天気・レーダー・ライブカメラ�
 ---
 
 ## データ出典
+
 - 気象予報・昨年同日アーカイブ：[Open-Meteo](https://open-meteo.com/)
 - 雨雪レーダー・ひまわり衛星・天気図・警報注意報：気象庁
 - レーダー背景地図：国土地理院（淡色地図）

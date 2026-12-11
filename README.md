@@ -2,6 +2,11 @@
 
 **A quiet, lightweight weather & info companion for small independent lodges.**
 
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](./LICENSE)
+[![Deploy: Cloudflare Pages](https://img.shields.io/badge/Deploy-Cloudflare%20Pages-F38020?logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
+[![Zero Build](https://img.shields.io/badge/Build-Zero%20Build%20(Static%20HTML%2FJS)-10B981)](#5-minute-deployment-cloudflare-pages)
+[![Live Demo](https://img.shields.io/badge/Demo-biyori.pages.dev-0284C7)](https://biyori.pages.dev/m/demo/?lang=en)
+
 [🇯🇵 日本語版 README はこちら (README.ja.md)](./README.ja.md)
 
 ---
@@ -21,9 +26,11 @@ Try it directly in your browser — no installation required:
 ## 🎥 In Action (10-Second Demos)
 
 ### Front-Desk Digital Signage — Live Radar, Himawari, Weather Maps & Instant EN/JA Toggle
+
 https://github.com/user-attachments/assets/3d64f988-7782-405f-9460-cc91e2db7e28
 
 ### 10-Second Host Note — AI Drafts & Auto-Translation to English
+
 https://github.com/user-attachments/assets/718287f5-ee98-44d3-a5c6-dd7c0fc40a99
 
 ---
@@ -31,9 +38,11 @@ https://github.com/user-attachments/assets/718287f5-ee98-44d3-a5c6-dd7c0fc40a99
 ## 📸 Screenshots
 
 ### Front-Desk Digital Signage (16:9 / No-Camera Auto-Layout)
+
 ![Front-Desk Signage Demo](docs/monitor-demo.png)
 
 ### Guest Mobile PWA & Owner Micro-Post UI
+
 <table>
   <tr>
     <th width="33%">Japan Full-Spec (Mobile)</th>
@@ -46,6 +55,8 @@ https://github.com/user-attachments/assets/718287f5-ee98-44d3-a5c6-dd7c0fc40a99
     <td align="center"><img src="docs/owner-demo.png" alt="Owner Post Demo" width="260" /></td>
   </tr>
 </table>
+
+---
 
 ## Why biyori?
 
@@ -63,16 +74,17 @@ Small independent lodges offer something no big chain can replace: a second home
 
 ## Features & Views
 
-A single JSON file (`sites/<slug>.json`) powers three views:
+A single JSON file (`sites/<slug>.json`) powers all views:
 
 | Path | Role | Highlights |
 | :--- | :--- | :--- |
 | **`/p/{slug}/`** | **Guest Mobile PWA** | Elevation-aware hourly & 14-day forecast, **same day last year**, live cams, offline QR code sharing, local-only 1-tap driving directions, and weak-signal local cache. |
-| **`/m/{slug}/`** | **Front-Desk Widescreen Signage** | Scroll-free 16:9 display for lobby TVs or side monitors. Auto-refreshes weather every 30 min and polls host notes every 5 min. |
+| **`/m/{slug}/`** | **Front-Desk Widescreen Signage** | Scroll-free 16:9 display for lobby TVs or side monitors. Auto-adapts layout with or without live cams, refreshes weather every 30 min, and polls host notes every 5 min. |
 | **`/owner/{slug}/?k={token}`** | **10-Second Host Note** | Bookmarkable private URL (no login form). 1-tap quick updates, voice-input friendly form, and optional AI draft suggestions. |
 | **`/about/`** | **Colophon / Story** | Minimal project philosophy page linked quietly from `Powered by biyori`. |
 
 ### Automatic Regional Adaptation (Japan / Worldwide)
+
 - **Inside Japan:** Automatically enables JMA Rain/Snow Radar (100km radius), Himawari infrared satellite loop, JMA surface weather maps (Now / +24h / +48h), official JMA weather warnings, Japanese holidays, and JARTIC road info.
 - **Outside Japan:** Cleanly hides Japan-specific panels and switches automatically to local timezone (`timezone=auto`) and Southern Hemisphere snow seasons where applicable.
 
@@ -83,15 +95,17 @@ A single JSON file (`sites/<slug>.json`) powers three views:
 No Node.js build pipeline is needed.
 
 ### 1. Fork & Connect to Cloudflare Pages
+
 1. Fork this repository on GitHub.
 2. In the Cloudflare Dashboard, go to **Workers & Pages → Create → Pages → Connect to Git** and select your forked repository.
 3. Build settings:
    - **Framework preset:** `None`
    - **Build command:** *(leave empty)*
-   - **Build output directory:** `/`
+   - **Build output directory:** `/` *(or leave empty)*
 4. Deploy. Once live, open `/p/demo/` (Japan demo) or `/p/demo-global/` (Worldwide demo) to verify.
 
 ### 2. Add Your Lodge (`sites/<slug>.json`)
+
 Duplicate `sites/demo.json` (or `sites/demo-global.json`) to `sites/<your-slug>.json` and edit the fields:
 
 ```json
@@ -124,7 +138,9 @@ Duplicate `sites/demo.json` (or `sites/demo-global.json`) to `sites/<your-slug>.
 - **Custom quick-post buttons (optional):** Add a `"quick_stamps": [{"label": "❄️ Powder!", "text": "Fresh snow this morning!"}]` array (up to 4 items) to override the defaults in `/owner/{slug}/`.
 
 ### 3. Enable Host's Note (Optional — Cloudflare KV)
+
 If you want to use `/owner/{slug}/`:
+
 1. In Cloudflare Dashboard, create a KV namespace (e.g., `PENSION_NOTES`).
 2. Go to your Pages project → **Settings → Bindings → Add → KV namespace**:
    - **Variable name:** `PENSION_NOTES`
@@ -134,10 +150,11 @@ If you want to use `/owner/{slug}/`:
    # Example using Python
    python -c "import secrets, hashlib; t=secrets.token_urlsafe(18); print('Token:', t); print('SHA-256:', hashlib.sha256(t.encode()).hexdigest())"
    ```
-4. Paste the **SHA-256 hash** into `"owner_token_hash"` in `sites/<slug>.json` and push to GitHub.
+4. Paste the **SHA-256 hash** into `"owner_token_hash"` in `sites/<slug>.json` and push to GitHub *(never commit the raw secret token)*.
 5. Open `/owner/<slug>/?k=<your-secret-token>` on the host's smartphone and tap **Add to Home Screen**.
 
 ### 4. Optional Environment Variables (BYOK)
+
 All AI features are **strictly optional**—biyori works cleanly without any API keys.
 
 | Variable | Required | Description |
@@ -151,6 +168,7 @@ All AI features are **strictly optional**—biyori works cleanly without any API
 ---
 
 ## Privacy & Security
+
 - **Zero tracking:** No Google Analytics, no cookies, no user accounts.
 - **On-device storage only:** A guest's saved "Next Stop / Home" destination stays strictly inside their own phone's `localStorage` and is never sent to any server.
 - **Search-engine opt-out:** All lodge pages send `X-Robots-Tag: noindex, nofollow` by default so small lodges stay out of search spam.
@@ -158,6 +176,7 @@ All AI features are **strictly optional**—biyori works cleanly without any API
 ---
 
 ## Data Credits
+
 - Weather & Historical Archive: [Open-Meteo](https://open-meteo.com/)
 - Japan Radar, Himawari Satellite, Weather Maps & Warnings: Japan Meteorological Agency (JMA)
 - Japan Base Map Tiles: Geospatial Information Authority of Japan (GSI)
